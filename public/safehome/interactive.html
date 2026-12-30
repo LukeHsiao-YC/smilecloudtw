@@ -139,6 +139,32 @@
             box-shadow: 0 6px 16px rgba(245, 124, 0, 0.4);
         }
 
+        /* 互動遊戲入口 */
+        .game-section {
+            background-color: #fbeed3;
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px solid #c9704f;
+            margin-bottom: 40px;
+        }
+
+        .btn-game {
+            display: inline-block;
+            background: #e5401f;
+            color: white;
+            text-decoration: none;
+            padding: 14px 48px;
+            border-radius: 30px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #9c2408;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-game:hover {
+            transform: translateY(-2px);
+        }
+
         footer {
             text-align: center;
             padding: 30px 20px;
@@ -169,6 +195,18 @@
 
     <div class="container">
         
+        <!-- 互動遊戲入口 -->
+        <div class="game-section">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #7a3b22; margin-bottom: 8px;">
+                安全小偵探大挑戰：互動遊戲
+            </div>
+            <div style="color: #555; margin-bottom: 20px;">
+                陪小皮偵探闖四關，學會分辨危險、處理誤食和燙傷，全部過關就能領證書！<br>
+                適合中班到低年級，可切換注音。
+            </div>
+            <a href="game.html" class="btn-game">開始玩</a>
+        </div>
+
         <div class="intro-text">
             爸爸媽媽，準備好和孩子一起挑戰了嗎？<br>
             看看下面的圖片，試著找出可能隱藏危險的地方吧！
