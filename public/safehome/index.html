@@ -132,6 +132,30 @@
             box-shadow: 0 6px 16px rgba(21, 101, 192, 0.4); 
         }
 
+        .video-section {
+            margin-bottom: 30px;
+        }
+
+        .video-section h2 {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            line-height: 1.4;
+            margin: 0 0 12px;
+        }
+
+        .video-section video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            background: #bfe3f0;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+
+        .video-section .btn-link {
+            margin-top: 18px;
+        }
+
         footer {
             text-align: center;
             padding: 30px 20px;
@@ -167,6 +191,16 @@
             <!-- 你的照片 cover.png 放這裡 -->
             <img src="cover.png" alt="兒科蕭宇超醫師 - 推廣兒童居家安全衛教講座" class="cover-image" onerror="this.onerror=null; this.src='https://placehold.co/400x300/e0e6ed/666?text=醫師照片準備中';">
             
+            <!-- 小皮偵探影片 -->
+            <div class="video-section">
+                <h2>看影片，跟小皮一起找危險</h2>
+                <video controls playsinline preload="none" poster="safety-video-poster.jpg" aria-label="安全小偵探大挑戰影片，75 秒，有字幕">
+                    <source src="safety-video.mp4" type="video/mp4">
+                    <a href="safety-video.mp4">觀看影片</a>
+                </video>
+                <a href="interactive.html" class="btn-link">玩小遊戲、畫學習單</a>
+            </div>
+
             <div class="contact-info">
                 👋 <strong>歡迎演講邀約</strong><br>
                 Email: <a href="mailto:u9602041@gmail.com">u9602041@gmail.com</a>
