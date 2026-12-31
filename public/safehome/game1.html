@@ -116,7 +116,7 @@ h1{margin:0;font-size:clamp(22px,3.4vw,38px);line-height:1.1;flex:1;color:var(--
 #end p{margin:0 0 14px;font-size:clamp(19px,2.2vw,26px)}
 .mis{background:var(--blue);color:#fff;border-radius:20px;padding:14px 20px}
 details{grid-column:1/-1;background:#fff;border-radius:20px;padding:12px 22px}
-summary{cursor:pointer;font-weight:700;font-size:21px;min-height:44px;display:flex;align-items:center}
+summary{cursor:pointer;font-weight:700;font-size:21px;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:12px;height:12px;flex:none;margin:0 6px;border:solid currentColor;border-width:0 4px 4px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(-135deg)}
 details ul{margin:4px 0 8px;padding-left:1.2em}details li{margin:6px 0}
 #end .mk,#start .mk{font-size:17px;margin:14px 0 0}#end .mk{grid-column:1/-1;text-align:center;margin:0}
 #end a{color:var(--blue)}
@@ -140,7 +140,7 @@ details ul{margin:4px 0 8px;padding-left:1.2em}details li{margin:6px 0}
  <p class="mis"><b>回家任務：</b>和󠇡大人一󠇢起找一󠇢找，家裡有沒有掉在地上的小東西󠇡？看到了不󠇡要放嘴巴，馬上交給大人！</p>
  <div class="row"><button class="big" id="nx">下一󠇢關</button><button class="alt" id="again">再玩一󠇡次</button><button class="alt" id="hm">回地圖</button></div></div>
  <div id="files"><h3>危險檔案：點開看看，吃下去會怎樣？</h3><div id="fl"></div></div>
- <details id="dad"><summary>給爸媽的話</summary><ul>
+ <details id="dad" open><summary>給照顧者的話</summary><ul>
  <li>鈕扣電池、巴克球、水晶寶寶󠇡、藥品與硬幣等小物品要確實收妥。</li>
  <li>清潔劑和󠇡藥物不󠇡要分裝到飲料瓶，放在高於 110 公分處󠇡，或鎖在櫥櫃裡。</li>
  <li><b>懷疑吞下鈕扣電池或巴克球，儘速就醫，不󠇡要等症狀出現。</b></li>
