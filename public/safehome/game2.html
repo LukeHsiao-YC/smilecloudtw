@@ -166,7 +166,7 @@ function why(n){ver++;$('stage').className='desk';
  const X='<path d="M628 98l64 64M692 98l-64 64" stroke="#fff" stroke-width="22" stroke-linecap="round"/>',O='<path d="M622 132l28 30 50-60" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
  const S=[
  [pi+FI(262,356,.76,'fst')+'<g class="pop" stroke="#0a4db3" stroke-width="9" stroke-linecap="round" stroke-dasharray="4 20"><path d="M256 340V230M414 330V230"/></g>','為󠇡什麼要跟拳頭󠇡比呢？因為󠇡小朋友的嘴巴張到最大，差不多和󠇡自己的拳頭󠇡一󠇡樣大！','丟一󠇢顆小珠子󠇡試試看',()=>why(1)],
- [pi+`<image class="gulp" href="${IMG.bead}" x="282" y="390" width="110" height="90"/>`+bub(X,'#e5401f'),'小珠子󠇡比拳頭󠇡小，咕嚕！一󠇡下就掉進嘴巴，會噎到，好危險！','換小鴨車試試看',()=>why(2)],
+ [pi+`<image class="gulp" href="${IMG.bead}" x="282" y="390" width="110" height="90"/>`+bub(X,'#e5401f'),'小珠子󠇡比拳頭󠇡小，咕嚕！不小心就吞下去了，還可能卡進鼻孔，好危險！','換小鴨車試試看',()=>why(2)],
  [pi+`<image class="bonk" href="${IMG.duck}" x="380" y="300" width="300" height="234"/>`+bub(O,'#3f9b3a'),'小鴨車比拳頭󠇡大，塞不󠇡進嘴巴，比較安全！','我懂了，開始檢查玩具',()=>measure()]][n];
  $('stage').innerHTML=`<svg class="full" viewBox="-40 -10 1000 760">${S[0]}</svg>`;say(S[1]);go(S[2],S[3]);if(n===1)later(900,()=>tone([520,300,180],'sine'));if(n===2)later(900,()=>tone([200,160],'square'))}
 
