@@ -172,6 +172,53 @@
             line-height: 1.6;
         }
 
+        .game-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            text-align: left;
+        }
+
+        .game-card {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .game-card img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .game-card:hover img, .game-card:focus-visible img {
+            transform: translateY(-3px);
+        }
+
+        .game-card h3 {
+            margin: 12px 0 2px;
+            font-size: 1.25rem;
+            line-height: 1.4;
+            color: #a8432a;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .game-card p {
+            margin: 0;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            .game-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .video-links {
             display: flex;
             flex-wrap: wrap;
@@ -246,8 +293,21 @@
                         <p>怎麼帶孩子認識危險，萬一發生了怎麼辦。</p>
                     </div>
                 </div>
+                <h2 style="margin-top: 36px;">玩遊戲，換你當小偵探</h2>
+                <div class="game-cards">
+                    <a class="game-card" href="game.html">
+                        <img src="game-kids.jpg" alt="" width="960" height="540" loading="lazy">
+                        <h3>安全小偵探大挑戰</h3>
+                        <p><strong>中班到低年級</strong>。陪小皮闖四關，學會分辨危險，可切換注音，全部過關領證書。</p>
+                    </a>
+                    <a class="game-card" href="detective.html">
+                        <img src="game-detective.jpg" alt="" width="960" height="540" loading="lazy">
+                        <h3>安全偵探事務所</h3>
+                        <p><strong>國小中高年級</strong>。六個案件，搜線索、推理、做決定：誤食、燙傷、一個人在家、打 119。</p>
+                    </a>
+                </div>
                 <div class="video-links">
-                    <a href="interactive.html" class="btn-link">玩小遊戲、畫學習單</a>
+                    <a href="interactive.html" class="btn-link">畫學習單</a>
                     <a href="checklist.html" class="btn-link">填居家檢核表</a>
                 </div>
             </div>

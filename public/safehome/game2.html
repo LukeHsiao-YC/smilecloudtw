@@ -152,7 +152,7 @@ $('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$
 addEventListener('keydown',e=>{if('1234'.includes(e.key)&&$('end').hidden){const b=$('foot').querySelectorAll('.opt')[e.key-1];if(b&&!b.disabled)b.click()}});
 
 /* 四段玩法：為什麼比拳頭 → 拳頭量一量 → 玩具輸送帶 → 放大鏡找一找，最後一題是鼻孔 */
-const T=[['duck','小鴨車',1,1.6],['heli','直升機',1,1.65],['robo','機器人',1,1.35],['blok','大積木',1,1.75],['cube','小方塊',0,.5],['ball','巴克球',0,.6],['bolt','螺絲',0,.66],['butn','鈕釦',0,.62],['bead','小珠子󠇡',0,.42],['scis','剪刀',2,1.15]].map(([id,n,k,s])=>({id,n,k,s}));
+const T=[['duck','小鴨車',1,1.6],['heli','直升機',1,1.65],['robo','機器人',1,1.35],['blok','大積木',1,1.75],['cube','小方塊',0,.5],['ball','強力磁鐵球',0,.6],['bolt','螺絲',0,.66],['butn','鈕釦',0,.62],['bead','小珠子󠇡',0,.42],['scis','剪刀',2,1.15]].map(([id,n,k,s])=>({id,n,k,s}));
 const FIST='<svg viewBox="0 0 200 232"><path d="M52 150v90h96v-90z" fill="#ffd0a6" stroke="#3b1d0c" stroke-width="8"/><path d="M44 236h112" stroke="#e5401f" stroke-width="26" stroke-linecap="round"/><rect x="18" y="58" width="164" height="120" rx="46" fill="#ffd0a6" stroke="#3b1d0c" stroke-width="8"/><g fill="#ffd9b6" stroke="#3b1d0c" stroke-width="8"><rect x="14" y="22" width="46" height="92" rx="22"/><rect x="56" y="10" width="46" height="102" rx="22"/><rect x="98" y="12" width="46" height="100" rx="22"/><rect x="140" y="28" width="44" height="86" rx="21"/><path d="M34 110q70-22 104 6 20 20 2 34-16 12-40 2-34-10-66 2-20-24 0-44z"/></g></svg>';
 const FI=(x,y,s,c='')=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${c}">${FIST.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

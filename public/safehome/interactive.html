@@ -148,6 +148,53 @@
             margin-bottom: 40px;
         }
 
+        .game-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            text-align: left;
+        }
+
+        .game-card {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .game-card img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .game-card:hover img, .game-card:focus-visible img {
+            transform: translateY(-3px);
+        }
+
+        .game-card h3 {
+            margin: 12px 0 2px;
+            font-size: 1.25rem;
+            line-height: 1.4;
+            color: #a8432a;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .game-card p {
+            margin: 0;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            .game-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .btn-game {
             display: inline-block;
             background: #e5401f;
@@ -197,14 +244,21 @@
         
         <!-- 互動遊戲入口 -->
         <div class="game-section">
-            <div style="font-size: 1.5rem; font-weight: bold; color: #7a3b22; margin-bottom: 8px;">
-                安全小偵探大挑戰：互動遊戲
+            <div style="font-size: 1.5rem; font-weight: bold; color: #7a3b22; margin-bottom: 16px;">
+                選一個遊戲開始玩
             </div>
-            <div style="color: #555; margin-bottom: 20px;">
-                陪小皮偵探闖四關，學會分辨危險、處理誤食和燙傷，全部過關就能領證書！<br>
-                適合中班到低年級，可切換注音。
-            </div>
-            <a href="game.html" class="btn-game">開始玩</a>
+                <div class="game-cards">
+                    <a class="game-card" href="game.html">
+                        <img src="game-kids.jpg" alt="" width="960" height="540" loading="lazy">
+                        <h3>安全小偵探大挑戰</h3>
+                        <p><strong>中班到低年級</strong>。陪小皮闖四關，學會分辨危險，可切換注音，全部過關領證書。</p>
+                    </a>
+                    <a class="game-card" href="detective.html">
+                        <img src="game-detective.jpg" alt="" width="960" height="540" loading="lazy">
+                        <h3>安全偵探事務所</h3>
+                        <p><strong>國小中高年級</strong>。六個案件，搜線索、推理、做決定：誤食、燙傷、一個人在家、打 119。</p>
+                    </a>
+                </div>
         </div>
 
         <div class="intro-text">
