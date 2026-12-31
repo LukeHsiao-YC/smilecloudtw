@@ -66,7 +66,7 @@
         }
 
         .container {
-            max-width: 600px;
+            max-width: 860px;
             margin: 40px auto;
             padding: 0 20px;
             text-align: center;
@@ -152,8 +152,42 @@
             box-shadow: 0 6px 16px rgba(0,0,0,0.1);
         }
 
-        .video-section .btn-link {
-            margin-top: 18px;
+        .video-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            text-align: left;
+        }
+
+        .video-grid h3 {
+            margin: 12px 0 2px;
+            font-size: 1.25rem;
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+
+        .video-grid p {
+            margin: 0;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .video-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 700px) {
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                padding: 28px 18px;
+            }
         }
 
         footer {
@@ -193,12 +227,29 @@
             
             <!-- 小皮偵探影片 -->
             <div class="video-section">
-                <h2>看影片，跟小皮一起找危險</h2>
-                <video controls playsinline preload="none" poster="safety-video-poster.jpg" aria-label="安全小偵探大挑戰影片，75 秒，有字幕">
-                    <source src="safety-video.mp4" type="video/mp4">
-                    <a href="safety-video.mp4">觀看影片</a>
-                </video>
-                <a href="interactive.html" class="btn-link">玩小遊戲、畫學習單</a>
+                <h2>看影片，一起認識居家安全</h2>
+                <div class="video-grid">
+                    <div>
+                        <video controls playsinline preload="none" poster="safety-video-poster.jpg" aria-label="兒童版影片，75 秒，有字幕">
+                            <source src="safety-video.mp4" type="video/mp4">
+                            <a href="safety-video.mp4">觀看兒童版影片</a>
+                        </video>
+                        <h3>兒童版（75 秒）</h3>
+                        <p>跟小皮一起找出家裡的危險，適合中班到低年級。</p>
+                    </div>
+                    <div>
+                        <video controls playsinline preload="none" poster="caregiver-video-poster.jpg" aria-label="照顧者版影片，100 秒，有字幕">
+                            <source src="caregiver-video.mp4" type="video/mp4">
+                            <a href="caregiver-video.mp4">觀看照顧者版影片</a>
+                        </video>
+                        <h3>照顧者版（100 秒）</h3>
+                        <p>怎麼帶孩子認識危險，萬一發生了怎麼辦。</p>
+                    </div>
+                </div>
+                <div class="video-links">
+                    <a href="interactive.html" class="btn-link">玩小遊戲、畫學習單</a>
+                    <a href="checklist.html" class="btn-link">填居家檢核表</a>
+                </div>
             </div>
 
             <div class="contact-info">
@@ -220,5 +271,9 @@
     <footer>
         蕭宇超醫師整理
     </footer>
+    <script>
+        const videos = document.querySelectorAll('.video-grid video');
+        videos.forEach(v => v.addEventListener('play', () => videos.forEach(o => o !== v && o.pause())));
+    </script>
 </body>
 </html>
