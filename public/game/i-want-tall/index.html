@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星際神樹：長高保衛戰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: white;
+            overflow: hidden; /* Prevent scrolling on mobile */
+            /* 移除 body 的 touch-action: none; 避免影響內部元素的滾動 (如彈出視窗) */
+        }
+
+        /* 樹的動畫與狀態 */
+        .tree-container {
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: bottom center;
+        }
+        .tree-bent {
+            transform: rotate(12deg) scale(0.95);
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.3));
+        }
+        .tree-straight {
+            transform: rotate(0deg) scale(1);
+        }
+        .tree-growing {
+            animation: growAnimation 1.5s ease-in-out;
+        }
+
+        @keyframes growAnimation {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.2); filter: brightness(1.5) drop-shadow(0 0 30px #4ade80); }
+            100% { transform: scale(1.05); filter: brightness(1); }
+        }
+
+        /* 蟲蟲動畫 */
+        .bug-wobble {
+            animation: wobble 2s infinite ease-in-out alternate;
+            cursor: pointer;
+            /* 針對蟲蟲元素特別加上 touch-action: manipulation; 防止雙擊放大 */
+            touch-action: manipulation; 
+        }
+        @keyframes wobble {
+            0% { transform: translate(0, 0) rotate(-10deg); }
+            100% { transform: translate(5px, 5px) rotate(10deg); }
+        }
+
+        /* 星空背景 */
+        .stars {
+            background-image: radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0));
+            background-size: 200px 200px;
+            animation: twinkle 4s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* 瘦素防護罩 */
+        .leptin-shield {
+            box-shadow: 0 0 40px 15px rgba(56, 189, 248, 0.6) inset, 0 0 50px 20px rgba(56, 189, 248, 0.4);
+            border: 2px solid rgba(56, 189, 248, 0.8);
+            background: radial-gradient(circle, rgba(56,189,248,0.1) 0%, rgba(56,189,248,0.2) 100%);
+            animation: pulseShield 2s infinite alternate;
+        }
+        @keyframes pulseShield {
+            0% { opacity: 0.8; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* 自定義滾動條 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        
+        /* 壞習慣吐司提示 */
+        .habit-toast {
+            animation: slideInDown 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOutUp 0.5s 3s forwards;
+        }
+        @keyframes slideInDown {
+            0% { transform: translate(-50%, -100%); opacity: 0; }
+            100% { transform: translate(-50%, 0); opacity: 1; }
+        }
+        @keyframes fadeOutUp {
+            0% { transform: translate(-50%, 0); opacity: 1; }
+            100% { transform: translate(-50%, -50px); opacity: 0; }
+        }
+    </style>
+</head>
+<!-- 將高度設定為 100dvh (動態可視高度) 解決手機版被工具列遮擋的問題 -->
+<!-- 加入 touch-action: manipulation 防止整個畫面因為快速雙擊而被瀏覽器強制放大 -->
+<body class="w-full flex justify-center bg-black" style="height: 100dvh; touch-action: manipulation;">
+
+    <!-- 遊戲主要容器 -->
+    <div id="game-app" class="w-full max-w-md h-full flex flex-col relative bg-slate-900 shadow-2xl overflow-hidden border-x border-slate-800">
+        
+        <!-- 回到大廳按鈕 (整合至 App 頂部，不遮擋內容) -->
+        <div class="w-full bg-slate-800/90 backdrop-blur-md px-3 py-2 z-20 border-b border-slate-700 flex items-center">
+            <a href="/for_healthy_children/" 
+               class="flex items-center gap-1.5 text-xs text-white bg-rose-500 hover:bg-rose-400 px-3 py-1.5 rounded-full font-bold shadow-md border border-rose-400/50 transition-transform active:scale-95">
+               <span class="text-sm leading-none mb-0.5">🏠</span> 
+               <span>回到大廳</span>
+            </a>
+        </div>
+
+        <!-- 背景星空 -->
+        <div class="absolute inset-0 stars opacity-50 z-0 pointer-events-none"></div>
+
+        <!-- 頂部狀態列 -->
+        <header class="p-3 z-10 flex justify-between items-center bg-slate-800/90 backdrop-blur-md border-b border-slate-700">
+            <div>
+                <h1 class="text-base font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-400">
+                    <i class="fa-solid fa-tree"></i> 星際神樹
+                </h1>
+                <p class="text-xs text-slate-400"><span id="phase-label" class="text-yellow-400 font-bold">白天 (能量收集)</span></p>
+            </div>
+            <div class="flex gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
+                <div class="flex flex-col items-center">
+                    <span class="text-green-400"><i class="fa-solid fa-ruler-vertical"></i> 高度</span>
+                    <span id="stat-height" class="text-sm sm:text-base">100m</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-blue-200">🥛 鈣質</span>
+                    <span id="stat-calcium" class="text-sm sm:text-base">0/2</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-yellow-400"><i class="fa-solid fa-bolt"></i> 能量</span>
+                    <span id="stat-energy" class="text-sm sm:text-base">0</span>
+                </div>
+                <div class="flex flex-col items-center transition-transform duration-300" id="bug-counter-container">
+                    <span class="text-red-400"><i class="fa-solid fa-bug"></i> 待除蟲</span>
+                    <span id="stat-bugs" class="text-sm sm:text-base">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主畫面 (神樹展示區) -->
+        <main class="flex-1 relative flex justify-center items-end pb-8 z-0">
+            <!-- 太陽/月亮指示器 -->
+            <div id="celestial-body" class="absolute top-8 right-8 text-6xl drop-shadow-lg transition-all duration-1000">☀️</div>
+
+            <!-- 動態吐司提示區 (壞習慣) -->
+            <div id="toast-container" class="absolute top-4 left-1/2 z-50 pointer-events-none w-full px-4"></div>
+
+            <!-- 操作提示 -->
+            <div id="interaction-hint" class="absolute top-1/4 w-full text-center text-red-300 font-bold text-sm animate-pulse hidden z-50 pointer-events-none drop-shadow-md">
+                👇 直接點擊蟲蟲發射閃電！(耗費10能量)
+            </div>
+
+            <div class="tree-container relative w-48 h-64 flex justify-center items-end" id="tree-container">
+                <!-- 瘦素防護罩 -->
+                <div id="shield" class="absolute inset-0 rounded-t-full rounded-b-3xl opacity-0 transition-opacity duration-500 pointer-events-none z-10"></div>
+                <!-- 神樹 Emoji -->
+                <div id="tree" class="text-[150px] leading-none drop-shadow-2xl z-20">🌳</div>
+                <!-- 蟲蟲圖層 (動態生成) -->
+                <div id="bugs-layer" class="absolute inset-0 z-30"></div>
+                <!-- 攻擊特效圖層 -->
+                <div id="fx-layer" class="absolute inset-0 z-40 pointer-events-none overflow-visible"></div>
+            </div>
+            
+            <!-- 地面 -->
+            <div class="absolute bottom-0 w-full h-8 bg-gradient-to-t from-emerald-900 to-transparent z-10"></div>
+        </main>
+
+        <!-- 底部控制面板 -->
+        <section class="h-[40%] bg-slate-800 z-20 rounded-t-[30px] shadow-[0_-10px_30px_rgba(0,0,0,0.5)] flex flex-col relative">
+            <div class="w-12 h-1.5 bg-slate-600 rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
+            <!-- 面板內容將透過 JS 動態替換 -->
+            <div id="panel-content" class="flex-1 p-5 overflow-y-auto"></div>
+        </section>
+
+        <!-- 開場教學 Modal (Req 2) -->
+        <div id="intro-modal" class="absolute inset-0 bg-slate-900 z-[80] flex flex-col justify-center items-center p-6">
+            <div class="bg-slate-800 border-2 border-green-500 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+                <h2 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-400 mb-4 text-center">
+                    🌳 星際神樹：長高保衛戰
+                </h2>
+                <div class="text-slate-200 text-sm leading-relaxed space-y-3">
+                    <p>歡迎來到守護基地！你是神樹的專屬守護者，我們的終極目標是讓神樹突破天際，<b>長到 200 公分！</b></p>
+                    <p class="text-red-300 bg-red-900/30 p-2 rounded-lg">
+                        ⚠️ <b>注意：</b>日常生活中各種不良習慣（如久坐、喝手搖飲），會自動招來「重力脂肪蟲」把樹壓彎，阻止它長高！
+                    </p>
+                    <p><b>【你的守護任務】</b></p>
+                    <ul class="list-disc pl-5 space-y-1 text-blue-200">
+                        <li>點擊<b>「體能大爆發」</b>瘋狂運動累積閃電能量。</li>
+                        <li>消耗能量<b>點擊樹上的蟲子</b>發射閃電消滅牠們！</li>
+                        <li>早晚補充鈣質，並在夜晚設定<b>正確的睡覺時間 (睡滿 8-10 小時)</b>。</li>
+                    </ul>
+                    <p class="text-center font-bold text-yellow-300 mt-2">準備好健康長大了嗎？</p>
+                </div>
+                <button onclick="startGame()" class="mt-6 w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-white font-bold py-3 rounded-xl shadow-[0_0_15px_rgba(34,197,94,0.5)] active:scale-95 transition-all">
+                    開始遊戲！
+                </button>
+            </div>
+        </div>
+
+        <!-- 勝利結局 Modal (Req 6) -->
+        <div id="victory-modal" class="hidden absolute inset-0 bg-slate-900/95 z-[90] flex flex-col justify-center items-center p-6 backdrop-blur-md">
+            <div class="bg-slate-800 border-4 border-yellow-400 rounded-2xl p-6 w-full max-w-sm shadow-[0_0_50px_rgba(250,204,21,0.5)] text-center relative overflow-hidden">
+                <div class="absolute -top-10 -left-10 text-6xl opacity-20">🌟</div>
+                <div class="absolute -bottom-10 -right-10 text-6xl opacity-20">🌟</div>
+                
+                <div class="text-6xl mb-2 animate-bounce">🏆</div>
+                <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-500 mb-2">
+                    突破 200 公分！
+                </h2>
+                <p class="text-slate-300 mb-4 text-sm">你成功守護了星際神樹，成為最棒的生長大師！</p>
+                
+                <div class="bg-slate-900/80 rounded-xl p-4 text-left border border-slate-700 mb-6 relative z-10">
+                    <h3 class="font-bold text-green-400 mb-2 border-b border-slate-700 pb-1 text-center">💡 長高不長胖的健康秘訣</h3>
+                    <ul class="text-xs text-slate-300 space-y-2">
+                        <li>💤 <b>充足睡眠：</b>每天睡滿 8-10 小時，生長激素正常分泌。</li>
+                        <li>📵 <b>遠離 3C：</b>睡前一小時不看螢幕，讓瘦素發揮作用。</li>
+                        <li>🥛 <b>補充鈣質：</b>早晚喝牛奶或吃優格，提供蓋房子的磚塊。</li>
+                        <li>🏃 <b>規律運動：</b>每天跳繩運動，打敗久坐產生的脂肪蟲。</li>
+                        <li>🚫 <b>拒絕糖分：</b>不吃宵夜與含糖飲料，讓身體專注於長高！</li>
+                    </ul>
+                </div>
+                
+                <button onclick="resetGame()" class="w-full bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-black py-3 rounded-xl shadow-lg active:scale-95 transition-all relative z-10">
+                    重新挑戰
+                </button>
+            </div>
+        </div>
+
+        <!-- 運動連擊小遊戲 Modal -->
+        <div id="tap-game-modal" class="hidden absolute inset-0 bg-slate-900/95 z-[60] flex flex-col items-center justify-center backdrop-blur-sm">
+            <h2 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-orange-500 mb-2 drop-shadow-lg">
+                🏃 體能大爆發！
+            </h2>
+            <p class="text-slate-300 mb-8 text-lg">剩餘時間: <span id="tap-timer" class="font-mono text-white text-2xl">5.0</span> 秒</p>
+            
+            <button id="tap-btn" onclick="tapAction()" class="text-6xl bg-gradient-to-b from-blue-400 to-blue-600 rounded-full w-48 h-48 shadow-[0_10px_0_#1e3a8a,0_0_50px_rgba(59,130,246,0.6)] active:translate-y-[10px] active:shadow-[0_0_0_#1e3a8a,0_0_20px_rgba(59,130,246,0.8)] select-none touch-manipulation flex items-center justify-center transition-all duration-75">
+                ⚡
+            </button>
+            
+            <p class="text-xl text-green-400 mt-12 font-bold bg-slate-800 py-2 px-6 rounded-full border border-green-500/30">
+                累積連擊: <span id="tap-score" class="text-3xl text-white">0</span>
+            </p>
+            <p class="text-slate-400 text-sm mt-4">瘋狂點擊按鈕累積能量！</p>
+        </div>
+
+        <!-- 醫師衛教彈出視窗 (Modal) -->
+        <div id="doctor-modal" class="absolute inset-0 bg-black/80 z-[70] flex justify-center items-center opacity-0 pointer-events-none transition-opacity duration-300">
+            <div class="bg-slate-800 border-2 border-blue-500 rounded-2xl p-6 max-w-[90%] w-[350px] shadow-2xl transform translate-y-4 transition-transform duration-300" id="modal-box">
+                <div class="flex items-center gap-4 border-b border-slate-600 pb-4 mb-4">
+                    <div class="text-5xl">👨‍⚕️</div>
+                    <div>
+                        <h3 class="font-bold text-blue-400 text-lg">Dr. 實證醫學</h3>
+                        <p class="text-xs text-slate-400">兒童健康研究院</p>
+                    </div>
+                </div>
+                <div id="modal-message" class="text-sm leading-relaxed text-slate-200 mb-6 max-h-64 overflow-y-auto pr-2">
+                    <!-- 訊息內容 -->
+                </div>
+                <button onclick="closeModal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition-colors shadow-lg active:scale-95">
+                    我明白了！
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 遊戲邏輯腳本 -->
+    <script>
+        // --- 壞習慣資料庫 (Req 1) ---
+        const BAD_HABITS = [
+            "玩 3C 產品超過半小時",
+            "一整天都坐著沒動",
+            "喝了一杯香甜可口的珍珠奶茶",
+            "吃了一塊超香雞排",
+            "睡前偷偷吃宵夜",         // 新增 1
+            "整天只喝含糖飲料不喝水", // 新增 2
+            "挑食不吃綠色蔬菜",       // 新增 3
+            "熬夜打電動不休息",       // 新增 4
+            "把零食當正餐吃"          // 新增 5
+        ];
+
+        // --- 遊戲狀態 ---
+        const state = {
+            phase: 'DAY', // DAY, NIGHT, MORNING
+            treeHeight: 100,
+            energy: 0,
+            bugs: 0,
+            targetWakeTime: '07:00', // 目標起床時間
+            leptinShield: false,
+            noSugarNight: false, // Req 5: 睡前不吃含糖食物
+            dayCalcium: false,
+            nightCalcium: false,
+            treeScale: 1.0,
+            bugTimers: [] // 儲存自動生蟲的計時器
+        };
+
+        // --- DOM 元素 ---
+        const el = {
+            height: document.getElementById('stat-height'),
+            calcium: document.getElementById('stat-calcium'),
+            energy: document.getElementById('stat-energy'),
+            bugs: document.getElementById('stat-bugs'),
+            bugContainer: document.getElementById('bug-counter-container'),
+            phaseLabel: document.getElementById('phase-label'),
+            treeContainer: document.getElementById('tree-container'),
+            tree: document.getElementById('tree'),
+            bugsLayer: document.getElementById('bugs-layer'),
+            fxLayer: document.getElementById('fx-layer'),
+            shield: document.getElementById('shield'),
+            panel: document.getElementById('panel-content'),
+            celestial: document.getElementById('celestial-body'),
+            modal: document.getElementById('doctor-modal'),
+            modalBox: document.getElementById('modal-box'),
+            modalMessage: document.getElementById('modal-message'),
+            hint: document.getElementById('interaction-hint'),
+            toastContainer: document.getElementById('toast-container')
+        };
+
+        // --- 初始化與重置 ---
+        function startGame() {
+            document.getElementById('intro-modal').classList.add('hidden');
+            startNewDay();
+        }
+
+        function resetGame() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            state.treeHeight = 100;
+            state.treeScale = 1.0;
+            state.energy = 0;
+            startNewDay();
+        }
+
+        // --- 更新 UI 狀態 ---
+        function updateStatsUI() {
+            el.height.innerText = `${state.treeHeight}m`;
+            el.energy.innerText = state.energy;
+            el.bugs.innerText = state.bugs;
+            
+            // 鈣質計算
+            const calcTotal = (state.dayCalcium ? 1 : 0) + (state.nightCalcium ? 1 : 0);
+            el.calcium.innerText = `${calcTotal}/2`;
+
+            // 樹的彎曲狀態更新
+            if (state.bugs > 0) {
+                el.treeContainer.classList.add('tree-bent');
+                el.treeContainer.classList.remove('tree-straight');
+                
+                // 提示除蟲
+                if (state.energy >= 10 && state.phase === 'DAY') {
+                    el.hint.classList.remove('hidden');
+                } else {
+                    el.hint.classList.add('hidden');
+                }
+            } else {
+                el.treeContainer.classList.add('tree-straight');
+                el.treeContainer.classList.remove('tree-bent');
+                el.hint.classList.add('hidden');
+            }
+
+            el.tree.style.transform = `scale(${state.treeScale})`;
+        }
+
+        // --- 視覺特效函式 ---
+        function showFloatingText(text, colorClass, xPos = '50%', yPos = '20%') {
+            const floater = document.createElement('div');
+            floater.innerHTML = text;
+            floater.className = `absolute ${colorClass} font-black text-2xl drop-shadow-lg z-50 whitespace-nowrap pointer-events-none`;
+            floater.style.left = xPos;
+            floater.style.top = yPos;
+            floater.style.transform = 'translate(-50%, -50%)';
+            floater.style.transition = 'all 1s cubic-bezier(0.25, 1, 0.5, 1)';
+            el.fxLayer.appendChild(floater);
+            
+            setTimeout(() => {
+                floater.style.top = `calc(${yPos} - 40px)`;
+                floater.style.opacity = '0';
+            }, 50);
+            setTimeout(() => floater.remove(), 1050);
+        }
+
+        function showHabitToast(habitText) {
+            const toast = document.createElement('div');
+            toast.className = 'habit-toast bg-red-900/90 border border-red-500 text-red-100 px-4 py-2 rounded-xl shadow-lg flex items-center gap-3 w-full max-w-sm mb-2';
+            toast.innerHTML = `<span class="text-2xl">🐛</span> <div class="text-sm font-bold flex-1">哎呀！你剛才...<br><span class="text-yellow-300">${habitText}</span><br><span class="text-xs text-red-300 font-normal">引來了一隻重力脂肪蟲！</span></div>`;
+            el.toastContainer.appendChild(toast);
+            
+            // Auto clean up element after animation
+            setTimeout(() => { toast.remove(); }, 3600);
+        }
+
+        // --- 自動生蟲機制 (Req 1) ---
+        function clearBugTimers() {
+            state.bugTimers.forEach(t => clearTimeout(t));
+            state.bugTimers = [];
+        }
+
+        function scheduleDailyBugs() {
+            clearBugTimers();
+            // 每天白天隨機產生 2~3 隻蟲，分布在 3 到 15 秒之間
+            const numBugs = Math.floor(Math.random() * 2) + 2; 
+            for (let i = 0; i < numBugs; i++) {
+                const delay = 3000 + (i * 4000) + Math.random() * 3000;
+                const timer = setTimeout(() => {
+                    if (state.phase === 'DAY') spawnRandomBug();
+                }, delay);
+                state.bugTimers.push(timer);
+            }
+        }
+
+        function spawnRandomBug() {
+            const habit = BAD_HABITS[Math.floor(Math.random() * BAD_HABITS.length)];
+            showHabitToast(habit);
+            
+            state.bugs += 1;
+            updateStatsUI();
+            
+            el.bugContainer.classList.add('scale-125', 'text-red-500');
+            setTimeout(() => el.bugContainer.classList.remove('scale-125', 'text-red-500'), 300);
+
+            const bug = document.createElement('div');
+            bug.className = 'absolute text-3xl bug-wobble transition-all duration-300 active:scale-75 hover:scale-110';
+            bug.innerText = '🐛';
+            
+            const left = 10 + Math.random() * 80; 
+            const bottom = 20 + Math.random() * 60;
+            bug.style.left = `${left}%`;
+            bug.style.bottom = `${bottom}%`;
+            
+            bug.onclick = function(e) { 
+                e.preventDefault(); // 防止點擊事件擴散
+                zapBug(this); 
+            };
+            // 加入觸控事件監聽器，增加手機版點擊成功率
+            bug.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                zapBug(this);
+            }, {passive: false});
+
+            el.bugsLayer.appendChild(bug);
+        }
+
+        // --- 切換階段渲染 ---
+        function renderPhase() {
+            el.panel.innerHTML = '';
+            
+            switch (state.phase) {
+                case 'DAY':
+                    el.phaseLabel.innerText = '白天 (能量與營養)';
+                    el.phaseLabel.className = 'text-yellow-400 font-bold';
+                    el.celestial.innerText = '☀️';
+                    el.shield.className = 'absolute inset-0 opacity-0 pointer-events-none z-10';
+                    state.leptinShield = false;
+                    
+                    const calcBtnDisabled = state.dayCalcium ? 'opacity-50 cursor-not-allowed bg-slate-800' : 'bg-slate-700 hover:bg-slate-600 active:scale-95';
+                    
+                    el.panel.innerHTML = `
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold">☀️ 白天任務</h2>
+                            <span class="text-xs bg-red-900/50 text-red-300 px-2 py-1 rounded border border-red-500/30">蟲蟲會隨機出現，請注意除蟲！</span>
+                        </div>
+                        <div class="flex flex-col gap-3">
+                            <button onclick="addDayCalcium()" class="border border-slate-600 rounded-xl p-3 text-left flex items-center justify-between transition-all ${calcBtnDisabled}" ${state.dayCalcium ? 'disabled' : ''}>
+                                <div class="flex-1">
+                                    <div class="text-base text-blue-200">🥛 補充白天鈣質磚塊</div>
+                                    <div class="text-xs text-slate-400 font-normal mt-0.5">吃優格、豆干或喝牛奶</div>
+                                </div>
+                                <span class="text-blue-300 text-xs font-bold ml-2 whitespace-nowrap">${state.dayCalcium ? '已補充 ✓' : '+1 鈣質'}</span>
+                            </button>
+                            
+                            <button onclick="startTapGame()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400 rounded-xl p-3 text-left flex items-center justify-between active:scale-95 transition-all shadow-[0_0_15px_rgba(59,130,246,0.3)]">
+                                <div>
+                                    <span class="text-xl">🏃‍♂️</span> <span class="font-bold text-white">體能大爆發 (小遊戲)</span>
+                                </div>
+                                <span class="text-yellow-300 text-xs font-bold bg-black/30 px-2 py-1 rounded-full">獲取能量</span>
+                            </button>
+                            
+                            <button onclick="transitionToNight()" class="mt-2 bg-slate-900 border border-slate-700 text-slate-300 py-3 rounded-xl active:scale-95 transition-all hover:bg-slate-800">
+                                天黑了，準備睡覺 <i class="fa-solid fa-moon"></i>
+                            </button>
+                        </div>
+                    `;
+                    break;
+
+                case 'NIGHT':
+                    el.phaseLabel.innerText = '夜晚 (生長魔法陣)';
+                    el.phaseLabel.className = 'text-indigo-400 font-bold';
+                    el.celestial.innerText = '🌙';
+                    el.hint.classList.add('hidden');
+                    
+                    // 根據目標起床時間預設一個錯誤的睡眠時間，逼迫玩家自行調整
+                    let defaultSleep = "00:00";
+                    
+                    el.panel.innerHTML = `
+                        <h2 class="text-xl font-bold mb-2 text-indigo-300">🌙 睡眠防護大作戰</h2>
+                        
+                        <!-- Req 4: 動態起床時間與睡眠計算 -->
+                        <div class="bg-slate-900 rounded-xl p-3 mb-3 border border-slate-700">
+                            <p class="text-sm text-slate-300 mb-2">
+                                明天神樹必須在 <span class="text-yellow-400 font-bold text-lg">${state.targetWakeTime}</span> 甦醒探險！<br>
+                                <span class="text-xs text-indigo-300">(生長精靈需要 8~10 小時施法)</span>
+                            </p>
+                            <label class="block text-xs text-slate-400 mb-1">請設定你今晚的睡覺時間：</label>
+                            <input type="time" id="sleep-time-input" value="${defaultSleep}" class="w-full bg-slate-800 text-white text-xl p-2 rounded-lg border border-slate-600 focus:outline-none focus:border-indigo-500 text-center">
+                        </div>
+
+                        <div class="flex flex-col gap-2 mb-3">
+                            <div class="flex items-center justify-between bg-slate-700 p-2.5 rounded-xl border border-slate-600">
+                                <div class="flex-1 text-sm text-blue-200">🥛 喝一杯 240ml 晚安牛奶？</div>
+                                <input type="checkbox" id="night-milk-check" class="w-5 h-5 rounded" onchange="toggleNightCalcium()" ${state.nightCalcium ? 'checked' : ''}>
+                            </div>
+
+                            <div class="flex items-center justify-between bg-slate-700 p-2.5 rounded-xl border border-slate-600">
+                                <div class="flex-1 text-sm">📵 睡前一小時放下 3C 螢幕？</div>
+                                <input type="checkbox" id="screen-free-check" class="w-5 h-5 rounded" onchange="toggleShield()">
+                            </div>
+
+                            <!-- Req 5: 睡前不吃含糖食物 -->
+                            <div class="flex items-center justify-between bg-slate-700 p-2.5 rounded-xl border border-slate-600">
+                                <div class="flex-1 text-sm text-pink-300">🍬 睡前不吃含糖食物與宵夜？</div>
+                                <input type="checkbox" id="no-sugar-check" class="w-5 h-5 rounded" onchange="toggleNoSugar()">
+                            </div>
+                        </div>
+
+                        <button onclick="goToSleep()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl shadow-[0_0_15px_rgba(79,70,229,0.5)] active:scale-95 transition-all text-lg">
+                            <i class="fa-solid fa-bed"></i> 進入夢鄉 (結算長高)
+                        </button>
+                    `;
+                    break;
+
+                case 'MORNING':
+                    el.phaseLabel.innerText = '早晨 (長高大爆發)';
+                    el.phaseLabel.className = 'text-green-400 font-bold';
+                    el.celestial.innerText = '🌅';
+                    el.hint.classList.add('hidden');
+                    
+                    el.panel.innerHTML = `
+                        <div class="text-center pt-4">
+                            <h2 class="text-2xl font-bold mb-2 text-green-400">☀️ 太陽出來了！</h2>
+                            <p class="text-slate-300 mb-6" id="morning-result-text">生長激素精靈結算中...</p>
+                            <button onclick="startNewDay()" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-4 rounded-xl shadow-[0_0_15px_rgba(22,163,74,0.5)] active:scale-95 transition-all text-lg">
+                                迎接新的一天！
+                            </button>
+                        </div>
+                    `;
+                    processGrowth();
+                    break;
+            }
+        }
+
+        // --- 白天互動邏輯 ---
+        function addDayCalcium() {
+            if (state.dayCalcium) return;
+            state.dayCalcium = true;
+            updateStatsUI();
+            renderPhase(); 
+            showFloatingText('+1 🥛 鈣質', 'text-blue-300');
+        }
+
+        function zapBug(bugElement) {
+            if (state.phase !== 'DAY') return;
+
+            if (state.energy >= 10) {
+                state.energy -= 10;
+                state.bugs -= 1;
+                updateStatsUI();
+
+                const zap = document.createElement('div');
+                zap.innerHTML = '⚡';
+                zap.className = 'absolute text-4xl drop-shadow-[0_0_15px_yellow] z-50 pointer-events-none';
+                zap.style.left = bugElement.style.left;
+                zap.style.bottom = bugElement.style.bottom;
+                el.fxLayer.appendChild(zap);
+
+                bugElement.style.transform = 'scale(0) rotate(180deg)';
+                bugElement.style.opacity = '0';
+                
+                showFloatingText('-10 ⚡', 'text-yellow-400');
+                
+                setTimeout(() => { 
+                    bugElement.remove(); 
+                    zap.style.opacity = '0';
+                    zap.style.transform = 'translateY(-20px)';
+                    zap.style.transition = 'all 0.3s';
+                    setTimeout(()=>zap.remove(), 300);
+                }, 300);
+            } else {
+                el.energy.parentElement.classList.add('scale-125', 'text-red-500');
+                setTimeout(() => el.energy.parentElement.classList.remove('scale-125', 'text-red-500'), 300);
+                showFloatingText('能量不足(需10)', 'text-red-400');
+            }
+        }
+
+        // --- 連擊小遊戲 ---
+        let tapScore = 0;
+        let tapInterval;
+        
+        function startTapGame() {
+            const modal = document.getElementById('tap-game-modal');
+            const timerEl = document.getElementById('tap-timer');
+            const scoreEl = document.getElementById('tap-score');
+            
+            tapScore = 0;
+            scoreEl.innerText = tapScore;
+            modal.classList.remove('hidden');
+            
+            let timeLeft = 50; 
+            timerEl.innerText = (timeLeft / 10).toFixed(1);
+            
+            tapInterval = setInterval(() => {
+                timeLeft -= 1;
+                timerEl.innerText = (timeLeft / 10).toFixed(1);
+                
+                if(timeLeft <= 0) {
+                    clearInterval(tapInterval);
+                    endTapGame();
+                }
+            }, 100);
+        }
+
+        function tapAction() {
+            tapScore += 1;
+            document.getElementById('tap-score').innerText = tapScore;
+        }
+
+        function endTapGame() {
+            document.getElementById('tap-game-modal').classList.add('hidden');
+            const gainedEnergy = tapScore;
+            if (gainedEnergy > 0) {
+                state.energy += gainedEnergy;
+                updateStatsUI();
+                showFloatingText(`大爆發! +${gainedEnergy} ⚡`, 'text-yellow-400', '50%', '30%');
+            }
+        }
+
+        // --- 夜晚互動邏輯 ---
+        function transitionToNight() {
+            clearBugTimers(); // 停止自動生蟲
+            state.phase = 'NIGHT';
+            renderPhase();
+        }
+
+        function toggleNightCalcium() {
+            state.nightCalcium = document.getElementById('night-milk-check').checked;
+            updateStatsUI();
+        }
+
+        function toggleNoSugar() {
+            state.noSugarNight = document.getElementById('no-sugar-check').checked;
+        }
+
+        function toggleShield() {
+            const isChecked = document.getElementById('screen-free-check').checked;
+            state.leptinShield = isChecked;
+            if (isChecked) {
+                el.shield.className = 'absolute inset-0 leptin-shield z-10';
+            } else {
+                el.shield.className = 'absolute inset-0 opacity-0 transition-opacity duration-500 pointer-events-none z-10';
+            }
+        }
+
+        function goToSleep() {
+            // Req 4: 檢查玩家設定的睡眠時間是否符合 8~10 小時
+            const sleepTimeStr = document.getElementById('sleep-time-input').value;
+            if(!sleepTimeStr) {
+                showModal("⚠️ 忘記設定時間啦", "請輸入你打算幾點睡覺！");
+                return;
+            }
+
+            let [wakeH, wakeM] = state.targetWakeTime.split(':').map(Number);
+            let [sleepH, sleepM] = sleepTimeStr.split(':').map(Number);
+
+            let sleepTotal = sleepH * 60 + sleepM;
+            let wakeTotal = wakeH * 60 + wakeM;
+
+            // 跨日處理 (例如 21:00 睡到 07:00)
+            if (wakeTotal < sleepTotal) {
+                wakeTotal += 24 * 60;
+            }
+
+            let diffHours = (wakeTotal - sleepTotal) / 60;
+
+            if (diffHours < 8 || diffHours > 10) {
+                showModal("⚠️ 睡眠時間不對喔！", `你設定的時間只能睡 <b>${diffHours.toFixed(1)} 小時</b>。<br><br>生長精靈需要 <b>8 到 10 小時</b>才能施展長高魔法！<br>請重新計算並設定正確的睡覺時間！`);
+                return;
+            }
+
+            // 驗證成功，進入早晨
+            state.phase = 'MORNING';
+            renderPhase();
+        }
+
+        // --- 早晨結算邏輯 ---
+        function processGrowth() {
+            let growth = 10; 
+            let message = "";
+            let modalTitle = "";
+
+            const calcCount = (state.dayCalcium ? 1 : 0) + (state.nightCalcium ? 1 : 0);
+            const calciumBonus = calcCount * 5;
+            const sugarBonus = state.noSugarNight ? 5 : 0; // Req 5: 無糖紅利
+
+            if (state.bugs > 0) {
+                growth -= (state.bugs * 5);
+                modalTitle = "⚠️ 神樹長不高啦！";
+                message = `你昨天遺留了重力脂肪蟲在樹上沒清掉，蟲蟲把神樹壓彎了，阻礙了生長激素精靈的工作。<br><br><b>結算：基礎長高 ${Math.max(0, growth)}m。</b><br><br><span class="text-xs text-blue-300">文獻支持：Robinson et al., 2017</span>`;
+            } else if (state.leptinShield) {
+                growth += 10; 
+                modalTitle = "🌟 完美生長大爆發！";
+                message = `太棒了！你不僅消滅了所有蟲蟲，還啟動【瘦素防護罩】！生長激素精靈在深層睡眠中瘋狂施法。<br><br><b>結算：基礎長高 ${growth}m！</b><br><br><span class="text-xs text-blue-300">文獻支持：Niu et al., 2021</span>`;
+            } else {
+                modalTitle = "✨ 穩定成長中！";
+                message = `你成功清除蟲蟲，神樹穩定成長。<br><br><b>結算：基礎長高 ${growth}m。</b><br>💡 提示：如果睡前一小時不看螢幕，可以長得更高喔！`;
+            }
+
+            message += `<hr class="my-3 border-slate-600"><b>👨‍⚕️ 營養與習慣加成：</b><br>`;
+            
+            if (calcCount > 0) {
+                message += `<span class="text-blue-300">🥛 鈣質補充：獲得 <b>+${calciumBonus}m</b></span><br>`;
+            } else {
+                message += `<span class="text-slate-400">🥛 鈣質補充：忘記補充，無加成</span><br>`;
+            }
+
+            if (state.noSugarNight) {
+                message += `<span class="text-pink-300">🍬 無糖防護：睡前不吃甜食，胰島素平穩，生長激素全力運作！獲得 <b>+${sugarBonus}m</b></span><br>`;
+            } else {
+                message += `<span class="text-slate-400">🍬 無糖防護：睡前若能避開含糖食物會長更好喔！</span><br>`;
+            }
+
+            growth = Math.max(0, growth) + calciumBonus + sugarBonus;
+            
+            setTimeout(() => {
+                if(growth > 0) {
+                    el.treeContainer.classList.add('tree-growing');
+                    setTimeout(() => el.treeContainer.classList.remove('tree-growing'), 1500);
+                }
+                
+                state.treeHeight += growth;
+                state.treeScale += (growth * 0.005);
+                updateStatsUI();
+                
+                document.getElementById('morning-result-text').innerHTML = `神樹一夜之間長高了 <b class="text-white text-xl">${growth}m</b>！<br>目前高度：${state.treeHeight}m`;
+                
+                // Req 6: 200公分結局判定
+                if (state.treeHeight >= 200) {
+                    document.getElementById('victory-modal').classList.remove('hidden');
+                } else {
+                    showModal(modalTitle, message);
+                }
+                
+            }, 1000);
+        }
+
+        function startNewDay() {
+            state.phase = 'DAY';
+            state.dayCalcium = false;
+            state.nightCalcium = false;
+            state.noSugarNight = false;
+            el.bugsLayer.innerHTML = '';
+            state.bugs = 0;
+
+            // Req 4: 隨機決定明天起床時間 (6, 7, 8點)
+            const wakeOptions = ['06:00', '07:00', '08:00'];
+            state.targetWakeTime = wakeOptions[Math.floor(Math.random() * wakeOptions.length)];
+
+            renderPhase();
+            updateStatsUI();
+            
+            // 開始自動生成蟲蟲
+            scheduleDailyBugs();
+        }
+
+        // --- Modal 邏輯 ---
+        function showModal(title, text) {
+            document.querySelector('#modal-box h3').innerHTML = title;
+            el.modalMessage.innerHTML = text;
+            el.modal.classList.remove('opacity-0', 'pointer-events-none');
+            el.modalBox.classList.remove('translate-y-4');
+        }
+
+        function closeModal() {
+            el.modal.classList.add('opacity-0', 'pointer-events-none');
+            el.modalBox.classList.add('translate-y-4');
+        }
+
+    </script>
+</body>
+</html>

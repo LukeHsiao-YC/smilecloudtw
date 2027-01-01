@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兒童健康與飲食評估工具</title>
+    <!-- 引入 Tailwind CSS 以進行快速、美觀的排版 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 隱藏捲軸但保留滾動功能 (針對部分美化需求) */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 自定義一些過渡動畫讓操作更滑順 */
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col items-center py-10 px-4 font-sans space-y-8">
+
+    <!-- 回到大廳按鈕 -->
+    <a href="/for_healthy_children/" 
+       style="position: fixed; 
+              top: 20px; 
+              left: 20px; 
+              background-color: #f43f5e; 
+              color: white; 
+              padding: 10px 16px; 
+              border-radius: 50px; 
+              text-decoration: none; 
+              font-weight: bold; 
+              box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+              z-index: 9999; 
+              display: flex; 
+              align-items: center; 
+              font-family: 'Noto Sans TC', sans-serif;
+              transition: transform 0.2s;"
+       onmouseover="this.style.transform='scale(1.05)'"
+       onmouseout="this.style.transform='scale(1)'">
+       <span style="margin-right: 6px; font-size: 18px;">🏠</span> 回到大廳
+    </a>
+
+    <!-- ========================================== -->
+    <!-- 卡片 1：台灣兒童每日飲食建議量查詢 -->
+    <!-- ========================================== -->
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-100">
+        
+        <!-- 頂部標題區塊 -->
+        <div class="bg-blue-600 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold mb-2">🍎 台灣兒童每日飲食建議量查詢</h1>
+            <p class="text-blue-100 text-sm mb-1">告別雲朵人 兒童減重一起來 | 蕭宇超醫師整理製作</p>
+            <p class="text-blue-200 text-xs">資料來源：台灣國民健康署</p>
+        </div>
+
+        <!-- 表單區塊 -->
+        <div class="p-6 space-y-5">
+            
+            <!-- 年齡選擇 -->
+            <div>
+                <label for="age" class="block text-sm font-semibold text-slate-700 mb-2">請選擇年齡範圍：</label>
+                <select id="age" class="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none transition-colors">
+                    <option value="1-3">1-3 歲</option>
+                    <option value="4-6">4-6 歲</option>
+                    <option value="7-8">7-8 歲</option>
+                    <option value="9-12">9-12 歲</option>
+                    <option value="13-15">13-15 歲</option>
+                    <option value="16-18">16-18 歲</option>
+                </select>
+            </div>
+
+            <!-- 性別選擇 -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">請選擇性別：</label>
+                <div class="flex space-x-4">
+                    <label class="flex items-center space-x-2 cursor-pointer bg-slate-50 px-4 py-2 border border-slate-300 rounded-lg flex-1 hover:bg-blue-50 transition-colors">
+                        <input type="radio" name="gender" value="男" checked class="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                        <span class="text-slate-700 font-medium">👦 男生</span>
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer bg-slate-50 px-4 py-2 border border-slate-300 rounded-lg flex-1 hover:bg-blue-50 transition-colors">
+                        <input type="radio" name="gender" value="女" class="w-4 h-4 text-pink-500 focus:ring-pink-500 cursor-pointer">
+                        <span class="text-slate-700 font-medium">👧 女生</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 活動強度選擇 -->
+            <div>
+                <label for="activity" class="block text-sm font-semibold text-slate-700 mb-2">請選擇活動強度：</label>
+                <select id="activity" class="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none transition-colors">
+                    <option value="稍低">稍低 (多為靜態活動)</option>
+                    <option value="適度">適度 (有規律運動習慣)</option>
+                </select>
+            </div>
+
+            <!-- 查詢按鈕 -->
+            <button onclick="queryDiet()" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                🔍 查詢飲食建議
+            </button>
+
+        </div>
+
+        <!-- 結果顯示區塊 (預設隱藏) -->
+        <div id="result-container" class="hidden bg-slate-50 border-t border-slate-100 p-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2 flex items-center justify-between">
+                <span>📋 每日飲食建議量</span>
+                <span id="result-calories" class="text-orange-500 font-black text-xl"></span>
+            </h2>
+            
+            <div id="error-message" class="hidden text-red-500 font-medium text-center py-4">
+                查無對應的飲食建議，請確認輸入條件是否正確。
+            </div>
+
+            <ul id="result-list" class="space-y-3">
+                <!-- Javascript 將動態填入結果清單 -->
+            </ul>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 卡片 2：兒童及青少年每日熱量需求 (EER) 計算機 -->
+    <!-- ========================================== -->
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-100">
+        
+        <!-- 頂部標題區塊 -->
+        <div class="bg-indigo-600 p-6 text-white text-center">
+            <h2 class="text-2xl font-bold mb-2">⚡ 兒童/青少年熱量需求 (EER) 計算機</h2>
+            <p class="text-indigo-200 text-xs">依據 IOM 2005 臨床指引 (含過重/肥胖專用公式)</p>
+        </div>
+
+        <div class="p-6 space-y-5">
+            <form id="eerForm" class="space-y-5" onsubmit="event.preventDefault(); calculateEER();">
+                
+                <!-- 性別選擇 -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">性別</label>
+                    <div class="flex gap-4">
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="eer_gender" value="boy" class="peer sr-only" checked>
+                            <div class="rounded-lg border border-slate-200 px-4 py-3 text-center hover:bg-slate-50 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition-all font-medium">
+                                👦 男孩
+                            </div>
+                        </label>
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="eer_gender" value="girl" class="peer sr-only">
+                            <div class="rounded-lg border border-slate-200 px-4 py-3 text-center hover:bg-slate-50 peer-checked:border-pink-500 peer-checked:bg-pink-50 peer-checked:text-pink-700 transition-all font-medium">
+                                👧 女孩
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 數值輸入區 (Grid) -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="eer_age" class="block text-sm font-semibold text-slate-700 mb-1">年齡 (歲)</label>
+                        <input type="number" id="eer_age" min="3" max="18" step="0.1" placeholder="3 - 18" class="w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" required>
+                    </div>
+                    <div>
+                        <label for="eer_weight" class="block text-sm font-semibold text-slate-700 mb-1">體重 (公斤)</label>
+                        <input type="number" id="eer_weight" min="5" max="150" step="0.1" placeholder="kg" class="w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" required>
+                    </div>
+                    <div class="col-span-2">
+                        <label for="eer_height" class="block text-sm font-semibold text-slate-700 mb-1">身高 (公分)</label>
+                        <input type="number" id="eer_height" min="50" max="220" step="0.1" placeholder="cm" class="w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" required>
+                    </div>
+                </div>
+
+                <!-- 提示說明：現在系統會自動計算 BMI 並決定公式 -->
+                <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-sm text-indigo-700 flex items-start gap-2">
+                    <span class="text-lg">💡</span>
+                    <p>系統將依據<span class="font-bold">台灣國民健康署</span>標準自動計算 BMI。若達過重或肥胖標準，將自動套用專屬維持公式避免熱量高估。</p>
+                </div>
+
+                <!-- 活動量選擇 -->
+                <div>
+                    <label for="eer_activity" class="block text-sm font-semibold text-slate-700 mb-1">日常活動強度</label>
+                    <select id="eer_activity" class="w-full rounded-lg border border-slate-300 px-4 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white" required>
+                        <option value="" disabled selected>請選擇活動強度...</option>
+                        <option value="sedentary">久坐不動 (僅基本日常活動)</option>
+                        <option value="low">低度活動 (日常 + 相當於步行 30-60 分)</option>
+                        <option value="active">中度活動 (日常 + 相當於步行 60 分以上)</option>
+                        <option value="very">高度活動 (日常 + 60分中度 + 劇烈運動)</option>
+                    </select>
+                </div>
+
+                <!-- 錯誤訊息提示區 -->
+                <div id="errorMsg" class="hidden text-red-600 text-sm font-medium bg-red-50 p-3 rounded-lg"></div>
+
+                <!-- 計算按鈕 -->
+                <button type="submit" class="w-full bg-slate-800 text-white font-bold rounded-lg px-4 py-3 hover:bg-slate-700 transition-all shadow-md active:transform active:scale-95">
+                    🧮 計算每日總熱量需求
+                </button>
+            </form>
+
+            <!-- 結果顯示區 -->
+            <div id="resultCard" class="hidden mt-8 p-6 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border border-indigo-100 shadow-sm transition-all">
+                
+                <!-- 新增：BMI 顯示區塊 -->
+                <div class="mb-5 p-4 bg-white rounded-lg border border-indigo-100 flex justify-between items-center shadow-sm">
+                    <div class="text-sm font-semibold text-slate-500">BMI 數值與體位判定</div>
+                    <div class="flex items-center gap-3">
+                        <span id="bmiValue" class="text-2xl font-bold text-slate-700"></span>
+                        <span id="bmiStatus" class="px-3 py-1 rounded-full text-sm font-bold shadow-sm"></span>
+                    </div>
+                </div>
+
+                <h3 class="text-sm font-bold text-slate-600 mb-1 text-center">估計能量需求 (EER)</h3>
+                <div class="flex justify-center items-end gap-2 text-indigo-900">
+                    <span id="resultValue" class="text-4xl font-extrabold leading-none"></span>
+                    <span class="text-lg font-semibold mb-1">kcal / day</span>
+                </div>
+                
+                <!-- 臨床減重提醒 (針對肥胖兒童) -->
+                <div id="obesityWarning" class="hidden mt-3 text-center bg-red-100 text-red-700 text-xs font-bold p-2 rounded">
+                    ⚠️ 此為「維持目前體重」之熱量。<br>若需減重，應由醫師評估後製造適當熱量赤字。
+                </div>
+
+                <div class="mt-4 text-xs text-slate-500 border-t border-indigo-200 pt-3">
+                    <strong>系統判定摘要：</strong><br>
+                    <span id="formulaDetail"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 邏輯 (包含兩個工具的程式碼) -->
+    <script>
+        /* ========================================================= */
+        /* 工具 1：飲食建議量查詢邏輯                                */
+        /* ========================================================= */
+        const rawData = {
+            "年齡": [
+                "1-3", "1-3", "1-3", "1-3", "4-6", "4-6", "4-6", "4-6",
+                "7-8", "7-8", "7-8", "7-8", "9-12", "9-12", "9-12", "9-12",
+                "13-15", "13-15", "13-15", "13-15", "16-18", "16-18", "16-18", "16-18"
+            ],
+            "性別": ["男", "男", "女", "女", "男", "男", "女", "女", "男", "男", "女", "女", "男", "男", "女", "女", "男", "男", "女", "女", "男", "男", "女", "女"],
+            "活動強度": ["稍低", "適度", "稍低", "適度", "稍低", "適度", "稍低", "適度", "稍低", "適度", "稍低", "適度",
+                        "稍低", "適度", "稍低", "適度", "稍低", "適度", "稍低", "適度", "稍低", "適度", "稍低", "適度"],
+            "熱量 (大卡)": [1150, 1350, 1150, 1350, 1550, 1800, 1400, 1650, 1800, 2100, 1650, 1900, 2050,
+                          2350, 1950, 2250, 2400, 2800, 2050, 2350, 2500, 2900, 1900, 2250],
+            "全榖雜糧類 (碗)": [1.5, 2, 1.5, 2, 2.5, 3, 2, 3, 3, 3.5, 2.5, 3, 3, 4, 3, 3.5, 4, 4.5, 3, 4, 4, 4.5, 3, 3.5],
+            "豆魚蛋肉類 (份)": [2, 3, 2, 3, 3, 4, 3, 3, 5, 6, 4, 5.5, 6, 6, 6, 6, 6, 8, 6, 6, 7, 9, 5.5, 6],
+            "乳品類 (杯)": [2, 2, 2, 2, 2, 2, 2, 2, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 2, 1.5, 1.5, 1.5, 2, 1.5, 1.5],
+            "蔬菜類 (份)": [2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 3, 3, 4, 4, 3, 4, 5, 5, 4, 4, 5, 5, 3, 4],
+            "水果類 (份)": [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 3, 4, 3, 3.5, 4, 4, 3, 4, 4, 4, 3, 3.5],
+            "油脂與堅果種子類 (份)": [4, 4, 4, 4, 4, 5, 4, 4, 5, 6, 5, 5, 6, 6, 5, 6, 7, 8, 6, 6, 7, 8, 5, 6]
+        };
+
+        const dietDatabase = [];
+        const rowCount = rawData["年齡"].length;
+        
+        for (let i = 0; i < rowCount; i++) {
+            let row = {};
+            for (const key in rawData) {
+                row[key] = rawData[key][i];
+            }
+            dietDatabase.push(row);
+        }
+
+        const icons = {
+            "全榖雜糧類 (碗)": "🍚",
+            "豆魚蛋肉類 (份)": "🥚",
+            "乳品類 (杯)": "🥛",
+            "蔬菜類 (份)": "🥬",
+            "水果類 (份)": "🍎",
+            "油脂與堅果種子類 (份)": "🥜"
+        };
+
+        function queryDiet() {
+            const ageGroup = document.getElementById("age").value;
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const activityLevel = document.getElementById("activity").value;
+
+            const result = dietDatabase.find(
+                item => item["年齡"] === ageGroup && 
+                        item["性別"] === gender && 
+                        item["活動強度"] === activityLevel
+            );
+
+            const container = document.getElementById("result-container");
+            const errorMessage = document.getElementById("error-message");
+            const resultList = document.getElementById("result-list");
+            const caloriesDisplay = document.getElementById("result-calories");
+
+            container.classList.remove("hidden"); 
+            resultList.innerHTML = ""; 
+
+            if (!result) {
+                errorMessage.classList.remove("hidden");
+                resultList.classList.add("hidden");
+                caloriesDisplay.textContent = "";
+            } else {
+                errorMessage.classList.add("hidden");
+                resultList.classList.remove("hidden");
+                
+                caloriesDisplay.textContent = `${result["熱量 (大卡)"]} 大卡`;
+
+                const skipKeys = ["年齡", "性別", "活動強度", "熱量 (大卡)"];
+                
+                for (const [key, value] of Object.entries(result)) {
+                    if (!skipKeys.includes(key)) {
+                        const icon = icons[key] || "✨";
+                        const li = document.createElement("li");
+                        li.className = "flex justify-between items-center bg-white p-3 rounded border border-slate-100 shadow-sm";
+                        li.innerHTML = `
+                            <span class="text-slate-600 font-medium flex items-center gap-2">
+                                <span class="text-xl">${icon}</span> ${key}
+                            </span>
+                            <span class="font-bold text-blue-600 text-lg">${value}</span>
+                        `;
+                        resultList.appendChild(li);
+                    }
+                }
+            }
+        }
+
+        /* ========================================================= */
+        /* 工具 2：EER 熱量計算機邏輯 (加入肥胖兒童修正)               */
+        /* ========================================================= */
+        
+        // 新增：國健署兒童與青少年 BMI 標準 (男/女 3-18歲)
+        const bmiStandards = {
+            boy: {
+                3: { under: 14.1, over: 17.2, obese: 18.0 },
+                4: { under: 13.9, over: 17.1, obese: 18.1 },
+                5: { under: 13.8, over: 17.1, obese: 18.3 },
+                6: { under: 13.8, over: 17.2, obese: 18.7 },
+                7: { under: 13.9, over: 17.5, obese: 19.3 },
+                8: { under: 14.0, over: 17.9, obese: 20.0 },
+                9: { under: 14.2, over: 18.4, obese: 20.8 },
+                10: { under: 14.5, over: 19.0, obese: 21.6 },
+                11: { under: 14.8, over: 19.6, obese: 22.5 },
+                12: { under: 15.2, over: 20.3, obese: 23.4 },
+                13: { under: 15.7, over: 21.0, obese: 24.3 },
+                14: { under: 16.3, over: 21.8, obese: 25.1 },
+                15: { under: 16.9, over: 22.5, obese: 25.8 },
+                16: { under: 17.4, over: 23.1, obese: 26.4 },
+                17: { under: 17.9, over: 23.6, obese: 26.9 },
+                18: { under: 18.3, over: 24.0, obese: 27.3 }
+            },
+            girl: {
+                3: { under: 13.7, over: 17.1, obese: 18.0 },
+                4: { under: 13.6, over: 16.9, obese: 18.0 },
+                5: { under: 13.5, over: 16.9, obese: 18.1 },
+                6: { under: 13.5, over: 17.1, obese: 18.5 },
+                7: { under: 13.6, over: 17.3, obese: 19.0 },
+                8: { under: 13.8, over: 17.8, obese: 19.7 },
+                9: { under: 14.0, over: 18.4, obese: 20.4 },
+                10: { under: 14.3, over: 19.0, obese: 21.1 },
+                11: { under: 14.7, over: 19.7, obese: 21.9 },
+                12: { under: 15.2, over: 20.4, obese: 22.7 },
+                13: { under: 15.8, over: 21.2, obese: 23.5 },
+                14: { under: 16.4, over: 22.0, obese: 24.3 },
+                15: { under: 17.0, over: 22.7, obese: 25.1 },
+                16: { under: 17.5, over: 23.3, obese: 25.8 },
+                17: { under: 17.9, over: 23.8, obese: 26.5 },
+                18: { under: 18.2, over: 24.0, obese: 27.0 }
+            }
+        };
+
+        function calculateEER() {
+            const genderElement = document.querySelector('input[name="eer_gender"]:checked');
+            const ageInput = document.getElementById('eer_age').value;
+            const heightCmInput = document.getElementById('eer_height').value;
+            const weightInput = document.getElementById('eer_weight').value;
+            const activityInput = document.getElementById('eer_activity').value;
+            
+            const errorDiv = document.getElementById('errorMsg');
+            const resultCard = document.getElementById('resultCard');
+            const obesityWarning = document.getElementById('obesityWarning');
+
+            errorDiv.classList.add('hidden');
+            resultCard.classList.add('hidden');
+            obesityWarning.classList.add('hidden');
+
+            if (!genderElement || !ageInput || !heightCmInput || !weightInput || !activityInput) {
+                showError("請完整填寫所有欄位與活動強度。");
+                return;
+            }
+
+            const gender = genderElement.value;
+            const age = parseFloat(ageInput);
+            const heightCm = parseFloat(heightCmInput);
+            const weight = parseFloat(weightInput);
+            const activity = activityInput;
+
+            if (age < 3 || age > 18) {
+                showError("此公式僅適用於 3 至 18 歲的兒童與青少年，請重新確認年齡。");
+                return;
+            }
+
+            const heightM = heightCm / 100;
+            const bmi = weight / (heightM * heightM);
+            const roundedAge = Math.floor(age);
+            const safeAge = Math.min(Math.max(roundedAge, 3), 18); // 限制查找範圍
+            const standard = bmiStandards[gender][safeAge];
+
+            let statusText = "正常";
+            let statusColor = "bg-green-100 text-green-700";
+            let isObese = false;
+
+            // 進行體位判定
+            if (bmi < standard.under) {
+                statusText = "體重過輕";
+                statusColor = "bg-blue-100 text-blue-700";
+            } else if (bmi >= standard.obese) {
+                statusText = "肥胖";
+                statusColor = "bg-red-100 text-red-700";
+                isObese = true;
+            } else if (bmi >= standard.over) {
+                statusText = "過重";
+                statusColor = "bg-orange-100 text-orange-700";
+                isObese = true;
+            }
+
+            // 更新 UI 顯示 BMI 結果
+            document.getElementById('bmiValue').innerText = bmi.toFixed(1);
+            const bmiStatusEl = document.getElementById('bmiStatus');
+            bmiStatusEl.innerText = statusText;
+            bmiStatusEl.className = `px-3 py-1 rounded-full text-sm font-bold shadow-sm ${statusColor}`;
+
+            let pa = 1.0;
+            let eer = 0;
+            let formulaType = "標準健康體重公式";
+            let growthAddition = 0;
+
+            if (isObese) {
+                // ==========================================
+                // IOM 2005 過重/肥胖兒童專用公式 (維持體重)
+                // ==========================================
+                formulaType = "過重/肥胖專用維持公式";
+                obesityWarning.classList.remove('hidden'); // 顯示減重臨床提醒
+
+                if (gender === 'boy') {
+                    // 男孩過重 PA 係數
+                    if (activity === 'sedentary') pa = 1.00;
+                    else if (activity === 'low') pa = 1.12;
+                    else if (activity === 'active') pa = 1.24;
+                    else if (activity === 'very') pa = 1.45;
+
+                    eer = -114.1 - (50.9 * age) + (pa * ((19.5 * weight) + (1161.4 * heightM)));
+                } else {
+                    // 女孩過重 PA 係數
+                    if (activity === 'sedentary') pa = 1.00;
+                    else if (activity === 'low') pa = 1.18;
+                    else if (activity === 'active') pa = 1.35;
+                    else if (activity === 'very') pa = 1.60;
+
+                    eer = 389.2 - (41.2 * age) + (pa * ((15.0 * weight) + (701.6 * heightM)));
+                }
+            } else {
+                // ==========================================
+                // IOM 2005 標準健康體重公式 (含生長熱量)
+                // ==========================================
+                growthAddition = (age >= 9) ? 25 : 20;
+
+                if (gender === 'boy') {
+                    if (activity === 'sedentary') pa = 1.00;
+                    else if (activity === 'low') pa = 1.13;
+                    else if (activity === 'active') pa = 1.26;
+                    else if (activity === 'very') pa = 1.42;
+
+                    const bodyFactor = (26.7 * weight) + (903 * heightM);
+                    eer = 88.5 - (61.9 * age) + (pa * bodyFactor) + growthAddition;
+                } else {
+                    if (activity === 'sedentary') pa = 1.00;
+                    else if (activity === 'low') pa = 1.16;
+                    else if (activity === 'active') pa = 1.31;
+                    else if (activity === 'very') pa = 1.56;
+
+                    const bodyFactor = (10.0 * weight) + (934 * heightM);
+                    eer = 135.3 - (30.8 * age) + (pa * bodyFactor) + growthAddition;
+                }
+            }
+
+            // 顯示結果
+            document.getElementById('resultValue').innerText = Math.round(eer).toLocaleString();
+            
+            const genderText = gender === 'boy' ? '男孩' : '女孩';
+            let detailHtml = `對象：${age} 歲 ${genderText} <br> 套用模組：<span class="text-indigo-600 font-bold">${formulaType}</span> <br> 採用 PA 係數：${pa}`;
+            
+            if (!isObese) {
+                detailHtml += ` <br> 生長附加熱量：+${growthAddition} kcal`;
+            }
+
+            document.getElementById('formulaDetail').innerHTML = detailHtml;
+            resultCard.classList.remove('hidden');
+        }
+
+        function showError(msg) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.innerText = msg;
+            errorDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

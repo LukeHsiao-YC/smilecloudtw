@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>211迴轉壽司防衛戰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0f172a; /* 深邃藍黑 */
+            color: white;
+            touch-action: manipulation;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #game-wrapper {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 10px;
+        }
+        /* 畫布設定 */
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            flex-grow: 1;
+            max-height: 400px;
+            margin: 10px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(72, 187, 120, 0.2);
+            border: 2px solid #334155;
+            background: #1e293b;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        /* 按鈕樣式 */
+        .action-btn {
+            flex: 1;
+            padding: 10px 5px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: center;
+            transition: all 0.1s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+        .action-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.3);
+        }
+        .btn-veg { background-color: #22c55e; color: white; border-bottom: 4px solid #16a34a; }
+        .btn-pro { background-color: #ef4444; color: white; border-bottom: 4px solid #dc2626; }
+        .btn-grain { background-color: #eab308; color: white; border-bottom: 4px solid #ca8a04; }
+        .btn-dairy { background-color: #60a5fa; color: white; border-bottom: 4px solid #3b82f6; }
+        .btn-nut { background-color: #a855f7; color: white; border-bottom: 4px solid #9333ea; }
+        
+        .btn-emoji { font-size: 1.8rem; line-height: 1; }
+        .btn-text { font-size: 0.8rem; }
+
+        /* 餐盤收集槽 */
+        .plate-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .plate-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .slots {
+            display: flex;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .slot {
+            width: 26px;
+            height: 26px;
+            border: 2px dashed #64748b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .slot.filled {
+            border-style: solid;
+            transform: scale(1.1);
+        }
+        .slot-veg.filled { border-color: #4ade80; background: rgba(74, 222, 128, 0.2); }
+        .slot-pro.filled { border-color: #f87171; background: rgba(248, 113, 113, 0.2); }
+        .slot-grain.filled { border-color: #facc15; background: rgba(250, 204, 21, 0.2); }
+        .slot-dairy.filled { border-color: #93c5fd; background: rgba(147, 197, 253, 0.2); }
+        .slot-nut.filled { border-color: #d8b4fe; background: rgba(216, 180, 254, 0.2); }
+
+        /* 健康條 */
+        #health-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #334155;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        #health-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #ef4444, #eab308, #22c55e);
+            transition: width 0.3s ease;
+            transform-origin: left;
+        }
+
+        /* 特效層 */
+        #flash-overlay {
+            position: absolute;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        .combo-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #fbbf24;
+            text-shadow: 0 0 20px #d97706, 2px 2px 0 #000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            width: 100%;
+            line-height: 1.2;
+        }
+        .combo-text.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* 測驗選項按鈕動畫 */
+        .quiz-opt:active {
+            transform: scale(0.95);
+        }
+
+        /* 隱藏元素用 class */
+        .hide-in-intro {
+            display: none !important;
+        }
+        
+        /* 全螢幕覆蓋層，讓說明畫面更大 */
+        #ui-screen {
+            position: fixed; /* 改為 fixed 蓋住全螢幕 */
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.98); /* 不透明度提高 */
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        /* 難度選擇按鈕 */
+        .difficulty-btn {
+            transition: all 0.2s;
+        }
+        .difficulty-btn.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px currentColor;
+            border-width: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 回到大廳按鈕 -->
+<a href="/for_healthy_children/" 
+   style="position: fixed; 
+          top: 20px; 
+          left: 20px; 
+          background-color: #f43f5e; 
+          color: white; 
+          padding: 10px 16px; 
+          border-radius: 50px; 
+          text-decoration: none; 
+          font-weight: bold; 
+          box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+          z-index: 9999; 
+          display: flex; 
+          align-items: center; 
+          font-family: 'Noto Sans TC', sans-serif;
+          transition: transform 0.2s;"
+   onmouseover="this.style.transform='scale(1.05)'"
+   onmouseout="this.style.transform='scale(1)'">
+   <span style="margin-right: 6px; font-size: 18px;">🏠</span> 回到大廳
+</a>
+
+<div id="game-wrapper">
+    <!-- 頂部資訊 (初始隱藏) -->
+    <div id="top-bar" class="flex justify-between items-end mb-2 hide-in-intro">
+        <div>
+            <h1 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 italic">我的餐盤防衛戰</h1>
+            <p class="text-xs text-slate-400">連擊破壞垃圾食物！</p>
+        </div>
+        <div class="text-right">
+            <p class="text-xs text-slate-400 font-bold tracking-widest">SCORE</p>
+            <p id="score" class="text-3xl font-black text-white leading-none">0</p>
+        </div>
+    </div>
+
+    <!-- 胃部健康條 (初始隱藏) -->
+    <div id="health-area" class="mb-2 hide-in-intro">
+        <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+            <span>胃部健康值</span>
+            <span id="health-text">100%</span>
+        </div>
+        <div id="health-bar-container">
+            <div id="health-bar"></div>
+        </div>
+    </div>
+
+    <!-- 遊戲畫布區 (初始隱藏) -->
+    <div id="canvas-container" class="hide-in-intro">
+        <canvas id="gameCanvas" width="800" height="400"></canvas>
+        <div id="flash-overlay"></div>
+        <div id="combo-text" class="combo-text">健康大滿貫!<br><span class="text-xl text-white">清理全場 + 大幅回血</span></div>
+    </div>
+
+    <!-- UI 覆蓋層 (全螢幕前導說明) -->
+    <div id="ui-screen">
+        
+        <!-- 步驟一：衛教知識 -->
+        <div id="intro-step-1" class="flex flex-col items-center w-full max-w-lg">
+            <h2 class="text-3xl sm:text-4xl font-black text-green-400 mb-4 tracking-wider mt-2 text-center">防衛前導知識</h2>
+            <div class="text-slate-200 text-sm sm:text-base space-y-4 px-6 bg-slate-800 p-6 rounded-lg border border-slate-600 w-full mb-6 shadow-xl">
+                <div>
+                    <h3 class="text-lg font-bold text-yellow-400 border-b border-slate-600 pb-1 mb-2">為什麼要用「我的餐盤」？</h3>
+                    <p class="text-slate-300">現代人常有營養不均的問題。透過圖像化的餐盤，不用計算熱量，只要<strong class="text-green-300">「看懂比例」</strong>，就能輕鬆吃出健康、遠離發炎與肥胖！</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold text-yellow-400 border-b border-slate-600 pb-1 mb-2 mt-4">211餐盤原則</h3>
+                    <p>🥗 將每餐分為四等份：<span class="text-green-400 font-bold">2蔬菜 : 1蛋白質 : 1全穀</span>。</p>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-yellow-400 border-b border-slate-600 pb-1 mb-2 mt-4">我的餐盤口訣</h3>
+                    <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                        <li>每天早晚一杯<span class="text-blue-400 font-bold">奶</span></li>
+                        <li>每餐<span class="text-orange-400 font-bold">水果</span>拳頭大</li>
+                        <li><span class="text-green-400 font-bold">菜</span>比水果多一點</li>
+                        <li><span class="text-yellow-400 font-bold">飯</span>跟蔬菜一樣多</li>
+                        <li>豆魚蛋<span class="text-red-400 font-bold">肉</span>一掌心</li>
+                        <li><span class="text-purple-400 font-bold">堅果種子</span>一茶匙</li>
+                    </ul>
+                </div>
+            </div>
+            <button id="next-step-btn" class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-black py-4 px-12 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.4)] transform transition active:scale-95 text-xl tracking-widest border-2 border-blue-300 mt-2">
+                我瞭解了！下一步 ➡️
+            </button>
+        </div>
+
+        <!-- 步驟二：遊戲規則與難度選擇 (預設隱藏) -->
+        <div id="intro-step-2" class="flex-col items-center w-full max-w-lg hidden">
+            <h2 class="text-3xl sm:text-4xl font-black text-green-400 mb-4 tracking-wider mt-2 text-center">遊戲規則</h2>
+            <ul class="text-slate-200 text-base space-y-4 mb-6 px-6 bg-slate-800 p-6 rounded-lg border border-slate-600 w-full shadow-xl">
+                <li class="flex gap-3"><span class="text-xl">🟢</span> <span>當健康食物進入 <span class="text-green-400 font-bold">黃金判定區</span>，按下對應按鈕吸收。</span></li>
+                <li class="flex gap-3"><span class="text-xl">⚠️</span> <span><span class="text-red-400 font-bold">份量控制：</span>餐盤若已滿，<strong class="text-red-500">多吃會扣分扣血</strong>！請精準控制量！</span></li>
+                <li class="flex gap-3"><span class="text-xl">🔴</span> <span>看到 <span class="text-slate-400 font-bold">垃圾食物</span>？直接在畫面上 <span class="text-yellow-400 font-bold">點擊 2 次打爆它！</span></span></li>
+                <li class="flex gap-3"><span class="text-xl">⭐</span> <span>集滿 <span class="text-yellow-400 font-bold">2蔬菜+1肉+1飯+1奶+1堅果</span> 觸發清場大絕招，並讓角色進化！</span></li>
+            </ul>
+            
+            <div class="w-full flex justify-center gap-4 mb-6">
+                <button id="diff-easy" class="difficulty-btn selected bg-slate-800 text-green-400 border-2 border-green-400 font-bold py-3 px-8 rounded-lg shadow-md">
+                    簡單模式<br><span class="text-xs text-slate-300 font-normal">速度慢，考 2 題測驗</span>
+                </button>
+                <button id="diff-hard" class="difficulty-btn bg-slate-800 text-red-400 border-2 border-slate-600 font-bold py-3 px-8 rounded-lg shadow-md">
+                    困難模式<br><span class="text-xs text-slate-300 font-normal">速度快，扣血多，考全部測驗</span>
+                </button>
+            </div>
+
+            <button id="start-btn" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black py-4 px-16 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.4)] transform transition active:scale-95 text-2xl tracking-widest border-2 border-green-300 mt-2">
+                START!
+            </button>
+        </div>
+    </div>
+
+    <!-- 隨堂測驗 UI (預設隱藏) -->
+    <div id="quiz-screen" class="fixed inset-0 bg-slate-900 bg-opacity-95 flex flex-col items-center justify-center z-50 hidden px-4">
+        <h2 class="text-3xl font-black text-yellow-400 mb-2">健康知識隨堂考</h2>
+        <p id="quiz-progress" class="text-slate-300 text-sm mb-6">題數：1 / 2</p>
+        <p id="quiz-q" class="text-lg text-white font-bold mb-6 text-center bg-slate-800 p-5 rounded-lg border-2 border-slate-600 w-full max-w-md"></p>
+        <div id="quiz-options" class="w-full max-w-md flex flex-col gap-3">
+            <!-- 選項按鈕會透過 JS 動態生成 -->
+        </div>
+        <button id="next-quiz-btn" class="hidden mt-6 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-full">下一題</button>
+    </div>
+
+    <!-- 遊戲結束 UI (預設隱藏) -->
+    <div id="game-over-screen" class="fixed inset-0 bg-slate-900 bg-opacity-95 flex flex-col items-center justify-center z-40 hidden px-4 overflow-y-auto py-6">
+        <h2 class="text-4xl font-black text-red-500 mb-4 tracking-wider mt-4">防衛結束</h2>
+        <div class="bg-slate-800 p-6 rounded-lg border border-slate-600 w-full max-w-md mb-6 shadow-xl">
+            <h3 class="text-2xl font-bold text-yellow-400 text-center mb-2 border-b border-slate-600 pb-2">最終結算</h3>
+            <p class="text-center text-slate-300 mb-2">總得分：<span id="final-score" class="text-2xl font-black text-white">0</span></p>
+            <p class="text-center text-slate-300 mb-4">共完成 <span id="final-plates" class="text-xl font-bold text-green-400">0</span> 份均衡餐盤</p>
+            
+            <div class="bg-slate-700 p-4 rounded-lg mt-4">
+                <h4 class="text-lg font-bold text-green-300 mb-2 text-center">💡 知識複習</h4>
+                <p class="text-sm text-slate-200 mb-2">不僅要吃健康的食物，<strong class="text-red-400">六大類份量也要剛剛好</strong>：</p>
+                <ul class="text-xs text-slate-300 list-disc pl-5 space-y-1">
+                    <li><strong class="text-green-400">211黃金比例：</strong>2蔬菜、1蛋白質、1全穀</li>
+                    <li><strong class="text-blue-300">別忘了補充：</strong>每天早晚一杯奶、一茶匙堅果</li>
+                </ul>
+            </div>
+        </div>
+        <button id="restart-btn" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 text-white font-black py-3 px-10 rounded-full shadow-[0_0_15px_rgba(16,185,129,0.4)] transform transition active:scale-95 text-lg tracking-widest border-2 border-green-300 mb-4">
+            重新挑戰
+        </button>
+    </div>
+
+    <!-- 玩家角色狀態與完成進度 (初始隱藏) -->
+    <div id="avatar-container" class="flex items-center justify-between bg-slate-800 px-4 py-2 rounded-lg border border-slate-600 mb-2 mt-2 hide-in-intro">
+        <div class="flex items-center gap-3">
+            <div id="avatar-emoji" class="text-3xl transition-transform duration-300">😐</div>
+            <div>
+                <p class="text-[10px] text-slate-400 mb-0.5">身體狀態</p>
+                <p id="avatar-desc" class="font-bold text-slate-300 text-xs">普通路人</p>
+            </div>
+        </div>
+        <div class="text-right">
+            <p class="text-[10px] text-slate-400 mb-0.5">已完成健康餐盤</p>
+            <p class="font-bold text-yellow-400 text-lg leading-none"><span id="plate-count">0</span> <span class="text-xs text-slate-300">份</span></p>
+        </div>
+    </div>
+
+    <!-- 餐盤收集進度 (初始隱藏) -->
+    <div id="plate-area" class="plate-container hide-in-intro">
+        <div class="plate-item">
+            <span class="text-[10px] font-bold text-green-400">蔬菜 (2)</span>
+            <div class="slots">
+                <div class="slot slot-veg" id="slot-v1"></div>
+                <div class="slot slot-veg" id="slot-v2"></div>
+            </div>
+        </div>
+        <div class="plate-item">
+            <span class="text-[10px] font-bold text-red-400">蛋白 (1)</span>
+            <div class="slots">
+                <div class="slot slot-pro" id="slot-p1"></div>
+            </div>
+        </div>
+        <div class="plate-item">
+            <span class="text-[10px] font-bold text-yellow-400">全穀 (1)</span>
+            <div class="slots">
+                <div class="slot slot-grain" id="slot-g1"></div>
+            </div>
+        </div>
+        <div class="plate-item">
+            <span class="text-[10px] font-bold text-blue-400">乳品 (1)</span>
+            <div class="slots">
+                <div class="slot slot-dairy" id="slot-d1"></div>
+            </div>
+        </div>
+        <div class="plate-item">
+            <span class="text-[10px] font-bold text-purple-400">堅果 (1)</span>
+            <div class="slots">
+                <div class="slot slot-nut" id="slot-n1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 操作按鈕 (分為上下兩排) (初始隱藏) -->
+    <div id="controls-area" class="flex flex-col gap-2 mt-auto pb-4 hide-in-intro">
+        <div class="grid grid-cols-3 gap-2">
+            <button class="action-btn btn-veg" id="btn-veg">
+                <span class="btn-emoji">🥦</span>
+                <span class="btn-text">蔬菜</span>
+            </button>
+            <button class="action-btn btn-pro" id="btn-pro">
+                <span class="btn-emoji">🥩</span>
+                <span class="btn-text">蛋白質</span>
+            </button>
+            <button class="action-btn btn-grain" id="btn-grain">
+                <span class="btn-emoji">🍚</span>
+                <span class="btn-text">全穀</span>
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+            <button class="action-btn btn-dairy" id="btn-dairy">
+                <span class="btn-emoji">🥛</span>
+                <span class="btn-text">乳品</span>
+            </button>
+            <button class="action-btn btn-nut" id="btn-nut">
+                <span class="btn-emoji">🥜</span>
+                <span class="btn-text">堅果種子</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 核心變數設定 ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // UI 元素
+    const scoreEl = document.getElementById('score');
+    const healthBar = document.getElementById('health-bar');
+    const healthText = document.getElementById('health-text');
+    const flashOverlay = document.getElementById('flash-overlay');
+    const comboText = document.getElementById('combo-text');
+    
+    // 畫面切換元素
+    const uiScreen = document.getElementById('ui-screen');
+    const introStep1 = document.getElementById('intro-step-1');
+    const introStep2 = document.getElementById('intro-step-2');
+    const nextStepBtn = document.getElementById('next-step-btn');
+    const startBtn = document.getElementById('start-btn');
+    
+    // 難度選擇元素
+    const diffEasyBtn = document.getElementById('diff-easy');
+    const diffHardBtn = document.getElementById('diff-hard');
+    
+    // 需要在遊戲開始前隱藏的區域
+    const hiddenElements = document.querySelectorAll('.hide-in-intro');
+    
+    // 測驗與結束畫面元素
+    const quizScreen = document.getElementById('quiz-screen');
+    const quizQ = document.getElementById('quiz-q');
+    const quizOptions = document.getElementById('quiz-options');
+    const quizProgress = document.getElementById('quiz-progress');
+    const nextQuizBtn = document.getElementById('next-quiz-btn');
+    
+    const gameOverScreen = document.getElementById('game-over-screen');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalPlatesEl = document.getElementById('final-plates');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // 角色與進度 UI 元素
+    const plateCountEl = document.getElementById('plate-count');
+    const avatarEmojiEl = document.getElementById('avatar-emoji');
+    const avatarDescEl = document.getElementById('avatar-desc');
+    
+    // 盤子槽位 (包含新增的乳品與堅果)
+    const slots = {
+        V: [document.getElementById('slot-v1'), document.getElementById('slot-v2')],
+        P: [document.getElementById('slot-p1')],
+        G: [document.getElementById('slot-g1')],
+        D: [document.getElementById('slot-d1')],
+        N: [document.getElementById('slot-n1')]
+    };
+
+    // 食物資料庫
+    const DB = {
+        V: { emojis: ['🥦', '🥬', '🥕', '🍅'], color: '#4ade80', name: '蔬菜' },
+        P: { emojis: ['🥩', '🍗', '🥚', '🐟'], color: '#f87171', name: '蛋白質' },
+        G: { emojis: ['🍚', '🍠', '🌽', '🍞'], color: '#facc15', name: '全穀' },
+        D: { emojis: ['🥛', '🍼', '🧀'], color: '#60a5fa', name: '乳品' },
+        N: { emojis: ['🥜', '🌰', '🌻'], color: '#a855f7', name: '堅果' },
+        J: { emojis: ['🍟', '🥤', '🍰', '🍔'], color: '#94a3b8', name: '垃圾食物' }
+    };
+
+    // 隨堂測驗題庫
+    const QUIZ_DB = [
+        { q: "依據「我的餐盤」，飯跟蔬菜的比例應該如何？", options: ["飯比菜多", "菜比飯多", "飯跟蔬菜一樣多"], a: 2, explanation: "飯跟蔬菜一樣多，蔬菜可以稍微多一點點喔！" },
+        { q: "每天早晚建議喝多少份量的奶類？", options: ["一杯 (240ml)", "兩杯 (480ml)", "不用喝"], a: 0, explanation: "每天早晚一杯奶，可以補充鈣質！" },
+        { q: "豆魚蛋肉類一餐大約吃多少？", options: ["一個拳頭大", "一掌心大", "一碗公"], a: 1, explanation: "豆魚蛋肉一掌心，提供足夠的蛋白質且不超標！" },
+        { q: "堅果種子類一餐建議吃多少？", options: ["一茶匙", "一湯匙", "一大把"], a: 0, explanation: "堅果種子一茶匙 (或一天一湯匙) 剛剛好，吃多熱量會過高！" },
+        { q: "每餐的水果份量大約是多少？", options: ["半個拳頭", "一個拳頭大", "越多越好"], a: 1, explanation: "每餐水果拳頭大，記得盡量吃在地當季水果！" }
+    ];
+
+    // 遊戲狀態與難度設定
+    let isPlaying = false;
+    let score = 0;
+    let health = 100;
+    let completedPlates = 0; 
+    let currentPlate = { V: [], P: [], G: [], D: [], N: [] };
+    
+    // 預設為簡單難度
+    let currentDifficulty = 'easy';
+    let difficultySettings = {
+        easy: { baseSpeed: 2.0, speedInc: 0.3, dmgMult: 1, quizCount: 2 },
+        hard: { baseSpeed: 4.5, speedInc: 0.6, dmgMult: 2, quizCount: QUIZ_DB.length }
+    };
+    
+    // 實體管理
+    let foods = [];
+    let particles = [];
+    let floatingTexts = [];
+
+    // 難度控制變數
+    let frameCount = 0;
+    let spawnRate = 90;
+    let currentBaseSpeed = 2.0;
+    const HIT_ZONE_START = 80;
+    const HIT_ZONE_END = 200;
+    let hitZoneFlash = 0;
+
+    // 測驗控制
+    let currentQuizQuestions = [];
+    let currentQuizIndex = 0;
+
+    // --- 難度選擇邏輯 ---
+    diffEasyBtn.addEventListener('click', () => {
+        currentDifficulty = 'easy';
+        diffEasyBtn.classList.add('selected', 'border-green-400');
+        diffEasyBtn.classList.remove('border-slate-600');
+        diffHardBtn.classList.remove('selected', 'border-red-400');
+        diffHardBtn.classList.add('border-slate-600');
+    });
+
+    diffHardBtn.addEventListener('click', () => {
+        currentDifficulty = 'hard';
+        diffHardBtn.classList.add('selected', 'border-red-400');
+        diffHardBtn.classList.remove('border-slate-600');
+        diffEasyBtn.classList.remove('selected', 'border-green-400');
+        diffEasyBtn.classList.add('border-slate-600');
+    });
+
+    // --- 畫面切換邏輯 ---
+    nextStepBtn.addEventListener('click', () => {
+        introStep1.classList.add('hidden');
+        introStep2.classList.remove('hidden');
+        introStep2.classList.add('flex');
+    });
+
+    startBtn.addEventListener('click', () => {
+        uiScreen.style.display = 'none';
+        hiddenElements.forEach(el => el.classList.remove('hide-in-intro'));
+        initGame();
+    });
+
+    restartBtn.addEventListener('click', () => {
+        gameOverScreen.classList.add('hidden');
+        uiScreen.style.display = 'flex';
+        introStep1.classList.remove('hidden');
+        introStep2.classList.add('hidden');
+        introStep2.classList.remove('flex');
+        hiddenElements.forEach(el => el.classList.add('hide-in-intro')); // 再次隱藏遊戲介面
+    });
+
+    // --- 初始化與重置 ---
+    function initGame() {
+        isPlaying = true;
+        score = 0;
+        health = 100;
+        completedPlates = 0;
+        currentPlate = { V: [], P: [], G: [], D: [], N: [] };
+        foods = [];
+        particles = [];
+        floatingTexts = [];
+        frameCount = 0;
+        spawnRate = 90;
+        currentBaseSpeed = difficultySettings[currentDifficulty].baseSpeed;
+        
+        updateAvatar();
+        updateUI();
+        quizScreen.classList.add('hidden');
+        gameOverScreen.classList.add('hidden');
+        requestAnimationFrame(gameLoop);
+    }
+
+    // --- 實體產生 ---
+    function spawnFood() {
+        if (frameCount % 600 === 0 && spawnRate > 35) {
+            spawnRate -= 5;
+            currentBaseSpeed += difficultySettings[currentDifficulty].speedInc;
+        }
+
+        // 分配機率: 蔬菜較多(因需2份)，其餘平均，垃圾食物約佔 27%
+        const rand = Math.random();
+        let type;
+        if (rand < 0.25) type = 'V';
+        else if (rand < 0.37) type = 'P';
+        else if (rand < 0.49) type = 'G';
+        else if (rand < 0.61) type = 'D';
+        else if (rand < 0.73) type = 'N';
+        else type = 'J';
+
+        const dbItem = DB[type];
+        const emoji = dbItem.emojis[Math.floor(Math.random() * dbItem.emojis.length)];
+        
+        const tracks = [100, 200, 300];
+        const y = tracks[Math.floor(Math.random() * tracks.length)];
+
+        foods.push({
+            id: Math.random().toString(),
+            type: type,
+            emoji: emoji,
+            x: canvas.width + 50,
+            y: y,
+            radius: 35,
+            speed: currentBaseSpeed + (Math.random() * 2 - 1),
+            hp: type === 'J' ? 2 : 1, // 垃圾食物從點 3 次改為點 2 次
+            state: 'moving',
+            wobble: Math.random() * Math.PI * 2
+        });
+    }
+
+    // --- 玩家互動：按鈕吸收 ---
+    function tryAbsorb(targetType) {
+        if (!isPlaying) return;
+        hitZoneFlash = 1.0;
+
+        let targetFood = null;
+        for (let i = 0; i < foods.length; i++) {
+            const f = foods[i];
+            if (f.state === 'moving' && f.type === targetType && f.x >= HIT_ZONE_START - 20 && f.x <= HIT_ZONE_END + 20) {
+                if (!targetFood || f.x < targetFood.x) targetFood = f;
+            }
+        }
+
+        if (targetFood) {
+            targetFood.state = 'absorbed';
+            createParticles(targetFood.x, targetFood.y, DB[targetType].color, 15);
+            createFloatingText("PERFECT!", targetFood.x, targetFood.y - 40, "#4ade80");
+            addScore(20);
+            addToPlate(targetType, targetFood.emoji);
+        } else {
+            takeDamage(2 * difficultySettings[currentDifficulty].dmgMult);
+            createFloatingText("MISS", HIT_ZONE_START + 60, canvas.height/2, "#f87171");
+        }
+    }
+
+    const bindBtn = (id, type) => {
+        const btn = document.getElementById(id);
+        btn.addEventListener('mousedown', (e) => { e.preventDefault(); tryAbsorb(type); });
+        btn.addEventListener('touchstart', (e) => { e.preventDefault(); tryAbsorb(type); });
+    };
+    bindBtn('btn-veg', 'V');
+    bindBtn('btn-pro', 'P');
+    bindBtn('btn-grain', 'G');
+    bindBtn('btn-dairy', 'D');
+    bindBtn('btn-nut', 'N');
+
+    // --- 玩家互動：點擊畫布打擊垃圾食物 ---
+    function handleCanvasTap(e) {
+        if (!isPlaying) return;
+        e.preventDefault();
+
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        let clientX = e.clientX;
+        let clientY = e.clientY;
+        
+        if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+        }
+
+        const tapX = (clientX - rect.left) * scaleX;
+        const tapY = (clientY - rect.top) * scaleY;
+
+        createParticles(tapX, tapY, "#ffffff", 5, 2);
+
+        for (let i = foods.length - 1; i >= 0; i--) {
+            const f = foods[i];
+            if (f.state === 'moving') {
+                const dist = Math.hypot(f.x - tapX, f.y - tapY);
+                if (dist <= f.radius + 20) {
+                    if (f.type === 'J') {
+                        f.hp--;
+                        if (f.hp <= 0) {
+                            f.state = 'destroyed';
+                            createParticles(f.x, f.y, "#ef4444", 20);
+                            createFloatingText("+50", f.x, f.y - 40, "#facc15");
+                            addScore(50);
+                        } else {
+                            f.wobble += 5;
+                            createParticles(f.x, f.y, "#94a3b8", 5);
+                            createFloatingText("HIT!", f.x, f.y - 40, "#ffffff");
+                        }
+                    } else {
+                        f.state = 'destroyed';
+                        createParticles(f.x, f.y, "#64748b", 10);
+                        createFloatingText("錯誤破壞!", f.x, f.y - 40, "#f87171");
+                        takeDamage(10 * difficultySettings[currentDifficulty].dmgMult);
+                        addScore(-30);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    canvas.addEventListener('mousedown', handleCanvasTap);
+    canvas.addEventListener('touchstart', handleCanvasTap, {passive: false});
+
+    // --- 遊戲邏輯處理 ---
+    function addToPlate(type, emoji) {
+        const maxLimit = type === 'V' ? 2 : 1;
+        if (currentPlate[type].length < maxLimit) {
+            currentPlate[type].push(emoji);
+        } else {
+            takeDamage(10 * difficultySettings[currentDifficulty].dmgMult);
+            addScore(-20);
+            let foodName = DB[type].name;
+            createFloatingText(`${foodName}過量! 扣分!`, 400, 200, "#f87171");
+            
+            flashOverlay.style.background = 'red';
+            flashOverlay.style.opacity = '0.2';
+            setTimeout(() => { flashOverlay.style.background = 'white'; flashOverlay.style.opacity = '0'; }, 200);
+        }
+        
+        updateUI();
+        check211Combo();
+    }
+
+    function check211Combo() {
+        if (currentPlate.V.length === 2 && currentPlate.P.length === 1 && currentPlate.G.length === 1 && currentPlate.D.length === 1 && currentPlate.N.length === 1) {
+            score += 800;
+            heal(40);
+            completedPlates++;
+            updateAvatar();
+            
+            flashOverlay.style.background = 'white';
+            flashOverlay.style.opacity = '1';
+            comboText.classList.add('active');
+            
+            setTimeout(() => {
+                flashOverlay.style.opacity = '0';
+                comboText.classList.remove('active');
+            }, 1000);
+
+            foods.forEach(f => {
+                if (f.type === 'J' && f.state === 'moving') {
+                    f.state = 'destroyed';
+                    createParticles(f.x, f.y, "#ef4444", 15);
+                    createFloatingText("淨化!", f.x, f.y - 20, "#4ade80");
+                    score += 20;
+                }
+            });
+
+            currentPlate = { V: [], P: [], G: [], D: [], N: [] };
+            updateUI();
+        }
+    }
+
+    function addScore(pts) {
+        score += pts;
+        if (score < 0) score = 0;
+        scoreEl.innerText = score;
+    }
+
+    function takeDamage(amt) {
+        health -= amt;
+        if (health <= 0) {
+            health = 0;
+            isPlaying = false;
+            startQuiz(); // 先進入測驗，考完再顯示結算
+        }
+        updateHealthBar();
+    }
+
+    function heal(amt) {
+        health += amt;
+        if (health > 100) health = 100;
+        updateHealthBar();
+    }
+
+    // --- 隨堂測驗系統 ---
+    function startQuiz() {
+        // 依據難度決定題數
+        const quizCount = difficultySettings[currentDifficulty].quizCount;
+        let shuffled = [...QUIZ_DB].sort(() => 0.5 - Math.random());
+        currentQuizQuestions = shuffled.slice(0, quizCount);
+        currentQuizIndex = 0;
+        
+        showQuizQuestion();
+        quizScreen.classList.remove('hidden');
+    }
+
+    function showQuizQuestion() {
+        const qData = currentQuizQuestions[currentQuizIndex];
+        const quizCount = difficultySettings[currentDifficulty].quizCount;
+        quizProgress.innerText = `題數：${currentQuizIndex + 1} / ${quizCount}`;
+        quizQ.innerText = qData.q;
+        quizOptions.innerHTML = '';
+        nextQuizBtn.classList.add('hidden'); // 隱藏下一題按鈕，等答完才顯示
+        
+        qData.options.forEach((optText, index) => {
+            const btn = document.createElement('button');
+            btn.className = "quiz-opt bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-4 rounded-lg border border-slate-500 transition w-full text-left";
+            btn.innerText = optText;
+            btn.onclick = () => handleQuizAnswer(index, qData.a, btn, qData.explanation);
+            quizOptions.appendChild(btn);
+        });
+    }
+
+    function handleQuizAnswer(selectedIndex, correctIndex, btnElement, explanation) {
+        // 禁用所有按鈕
+        const buttons = quizOptions.querySelectorAll('button');
+        buttons.forEach(b => b.disabled = true);
+
+        if (selectedIndex === correctIndex) {
+            btnElement.classList.replace('bg-slate-700', 'bg-green-600');
+            btnElement.classList.replace('border-slate-500', 'border-green-400');
+            btnElement.innerText += " ✅ 答對了！額外加 200 分！";
+            score += 200;
+            scoreEl.innerText = score;
+        } else {
+            btnElement.classList.replace('bg-slate-700', 'bg-red-600');
+            btnElement.classList.replace('border-slate-500', 'border-red-400');
+            buttons[correctIndex].classList.replace('bg-slate-700', 'bg-green-600');
+            btnElement.innerText += " ❌ 答錯了！";
+        }
+
+        // 顯示詳解
+        const expEl = document.createElement('p');
+        expEl.className = "text-yellow-300 font-bold mt-4 text-center text-sm";
+        expEl.innerText = "💡 解析：" + explanation;
+        quizOptions.appendChild(expEl);
+
+        // 顯示下一步/結束按鈕
+        const quizCount = difficultySettings[currentDifficulty].quizCount;
+        nextQuizBtn.classList.remove('hidden');
+        if (currentQuizIndex < quizCount - 1) {
+            nextQuizBtn.innerText = "下一題";
+            nextQuizBtn.onclick = () => {
+                currentQuizIndex++;
+                showQuizQuestion();
+            };
+        } else {
+            nextQuizBtn.innerText = "觀看結算";
+            nextQuizBtn.onclick = () => {
+                quizScreen.classList.add('hidden');
+                showGameOver();
+            };
+        }
+    }
+
+    // --- 最終結算畫面 ---
+    function showGameOver() {
+        gameOverScreen.classList.remove('hidden');
+        finalScoreEl.innerText = score;
+        finalPlatesEl.innerText = completedPlates;
+    }
+
+    // --- UI 更新與渲染 ---
+    function updateHealthBar() {
+        healthText.innerText = Math.floor(health) + "%";
+        healthBar.style.width = health + "%";
+        
+        if (health > 60) healthBar.style.background = "linear-gradient(90deg, #ef4444, #eab308, #22c55e)";
+        else if (health > 30) healthBar.style.background = "#eab308";
+        else healthBar.style.background = "#ef4444";
+    }
+
+    function updateUI() {
+        const updateSlots = (typeArray, slotElements) => {
+            slotElements.forEach((el, index) => {
+                if (index < typeArray.length) {
+                    el.innerText = typeArray[index];
+                    el.classList.add('filled');
+                } else {
+                    el.innerText = '';
+                    el.classList.remove('filled');
+                }
+            });
+        };
+        updateSlots(currentPlate.V, slots.V);
+        updateSlots(currentPlate.P, slots.P);
+        updateSlots(currentPlate.G, slots.G);
+        updateSlots(currentPlate.D, slots.D);
+        updateSlots(currentPlate.N, slots.N);
+        scoreEl.innerText = score;
+        updateHealthBar();
+    }
+
+    // --- 角色進化系統 ---
+    const AVATARS = [
+        { threshold: 0, emoji: '😐', desc: '普通路人', color: '#94a3b8' },
+        { threshold: 1, emoji: '🙂', desc: '健康新手', color: '#4ade80' },
+        { threshold: 3, emoji: '😎', desc: '均衡達人', color: '#3b82f6' },
+        { threshold: 6, emoji: '💪', desc: '健美大師', color: '#facc15' },
+        { threshold: 10, emoji: '🦸', desc: '營養超人', color: '#f87171' }
+    ];
+
+    function updateAvatar() {
+        let current = AVATARS[0];
+        for (let i = AVATARS.length - 1; i >= 0; i--) {
+            if (completedPlates >= AVATARS[i].threshold) {
+                current = AVATARS[i];
+                break;
+            }
+        }
+        
+        avatarEmojiEl.innerText = current.emoji;
+        avatarDescEl.innerText = current.desc;
+        avatarDescEl.style.color = current.color;
+        plateCountEl.innerText = completedPlates;
+        
+        avatarEmojiEl.style.transform = 'scale(1.4)';
+        setTimeout(() => avatarEmojiEl.style.transform = 'scale(1)', 300);
+    }
+
+    // --- 特效系統 ---
+    function createParticles(x, y, color, count, speedMult = 1) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: x, y: y,
+                vx: (Math.random() - 0.5) * 10 * speedMult,
+                vy: (Math.random() - 0.5) * 10 * speedMult,
+                life: 1.0,
+                color: color,
+                size: Math.random() * 6 + 3
+            });
+        }
+    }
+
+    function createFloatingText(text, x, y, color) {
+        floatingTexts.push({
+            text: text, x: x, y: y,
+            vy: -2, life: 1.0, color: color
+        });
+    }
+
+    // --- 主遊戲迴圈 ---
+    function gameLoop() {
+        if (!isPlaying) return;
+        frameCount++;
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, 100 - 40, canvas.width, 80);
+        ctx.fillRect(0, 200 - 40, canvas.width, 80);
+        ctx.fillRect(0, 300 - 40, canvas.width, 80);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = 4;
+        const offset = (frameCount * 2) % 100;
+        for (let i = -100; i < canvas.width; i += 100) {
+            ctx.beginPath();
+            ctx.moveTo(i + offset, 0);
+            ctx.lineTo(i + offset, canvas.height);
+            ctx.stroke();
+        }
+
+        if (hitZoneFlash > 0) {
+            ctx.fillStyle = `rgba(74, 222, 128, ${hitZoneFlash * 0.4})`;
+            hitZoneFlash -= 0.1;
+        } else {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        }
+        ctx.fillRect(HIT_ZONE_START, 0, HIT_ZONE_END - HIT_ZONE_START, canvas.height);
+        
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 10]);
+        ctx.lineDashOffset = -frameCount;
+        ctx.strokeRect(HIT_ZONE_START, 0, HIT_ZONE_END - HIT_ZONE_START, canvas.height);
+        ctx.setLineDash([]);
+        
+        ctx.fillStyle = 'rgba(74, 222, 128, 0.3)';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('吸收區', HIT_ZONE_START + (HIT_ZONE_END - HIT_ZONE_START)/2, 30);
+
+        if (frameCount % spawnRate === 0) spawnFood();
+
+        for (let i = foods.length - 1; i >= 0; i--) {
+            const f = foods[i];
+            
+            if (f.state === 'moving') {
+                f.x -= f.speed;
+                const currentY = f.y + Math.sin(frameCount * 0.1 + f.wobble) * 5;
+
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath();
+                ctx.ellipse(f.x, currentY + 25, 20, 8, 0, 0, Math.PI*2);
+                ctx.fill();
+
+                let drawX = f.x;
+                if (f.type === 'J') {
+                    if (f.hp < 2) drawX += (Math.random() - 0.5) * 6; // hp 剩 1 時抖動
+                    
+                    ctx.fillStyle = '#ef4444';
+                    ctx.font = 'bold 16px sans-serif';
+                    ctx.fillText('CLICK!', f.x, currentY - 35);
+                    
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(f.x - 20, currentY - 20, 40, 6);
+                    ctx.fillStyle = f.hp === 1 ? '#facc15' : '#ef4444';
+                    // 根據總血量 2 計算比例
+                    ctx.fillRect(f.x - 20, currentY - 20, (f.hp/2)*40, 6);
+                }
+
+                ctx.font = '50px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(f.emoji, drawX, currentY);
+
+                if (f.x < -50) {
+                    f.state = 'missed';
+                    if (f.type === 'J') {
+                        takeDamage(15 * difficultySettings[currentDifficulty].dmgMult);
+                        createFloatingText("-15 腸胃發炎!", 100, currentY, "#ef4444");
+                        flashOverlay.style.background = 'red';
+                        flashOverlay.style.opacity = '0.3';
+                        setTimeout(() => { flashOverlay.style.background = 'white'; flashOverlay.style.opacity = '0'; }, 200);
+                    } else {
+                        createFloatingText("浪費食物", 100, currentY, "#94a3b8");
+                    }
+                }
+            }
+
+            if (f.state !== 'moving') {
+                foods.splice(i, 1);
+            }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.05;
+            if (p.life <= 0) {
+                particles.splice(i, 1);
+            } else {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i];
+            ft.y += ft.vy;
+            ft.life -= 0.02;
+            if (ft.life <= 0) {
+                floatingTexts.splice(i, 1);
+            } else {
+                ctx.fillStyle = ft.color;
+                ctx.globalAlpha = ft.life;
+                ctx.font = 'bold 24px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 3;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    // 初次載入渲染
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+</script>
+</body>
+</html>
