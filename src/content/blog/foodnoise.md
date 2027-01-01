@@ -9,6 +9,8 @@ series: "關於健康體態"
 tags: ["食物噪音", "嘴饞", "兒童體重管理"]
 ---
 
+<video controls playsinline preload="none" poster="/video/foodnoise-poster.jpg" width="1080" height="1920" aria-label="35 秒短片：宇超醫師和白熊阿超，帶大家分辨嘴饞和食物噪音" style="display:block;width:100%;max-width:340px;height:auto;aspect-ratio:9/16;margin:0 auto 2.5rem;border-radius:1.5rem;background:#ffd23f"><source src="/video/foodnoise.mp4" type="video/mp4"></video>
+
 **宇超醫師的快速重點**
 
 1. **看到才想吃，多半是嘴饞**，大部分的人都會這樣，這是一個正常的生理反應。
