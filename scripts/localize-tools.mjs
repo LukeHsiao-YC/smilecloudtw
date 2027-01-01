@@ -15,6 +15,7 @@ const TOOLS = [
   'for_healthy_children', 'obesity-survey-app', 'gogoexercise', 'game/eatoutside',
   'game/211plate', 'game/diet-guide', 'game/sugar', 'game/calories', 'game/foodrun',
   'game/exercise-snack', 'game/abs', 'game/abs-adult', 'game/breathing', 'game/i-want-tall',
+  'game/breakfast',
 ];
 // 程式裡用變數組出來的 class（例如 bg-${color}-500），掃描不到，要先列出
 const COLORS = 'blue|indigo|green|red|orange|amber|yellow|emerald|teal|cyan|sky|violet|purple|pink|rose';

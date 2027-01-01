@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>健康早餐大作戰</title>
+  <meta name="description" content="飲料、麵包、主食、醬料、點心，一關一關組合出你的健康早餐，找出藏在裡面的熱量炸彈！">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.344.0?deps=react@18.2.0"
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <!-- 回到健康大廳按鈕 -->
+  <a href="/for_healthy_children/" style="position: fixed; top: 20px; left: 20px; background-color: #f43f5e; color: white; padding: 10px 16px; border-radius: 50px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 9999; display: flex; align-items: center; font-family: 'Noto Sans TC', sans-serif;">
+    <span style="margin-right: 6px; font-size: 18px;">🏠</span> 回到大廳
+  </a>
+  <div id="root"></div>
+  <script type="text/babel" data-type="module">
+import React, { useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Scan,
+  Trophy,
+  ArrowRight,
+  RotateCcw,
+  Info,
+  X,
+  CheckCircle2,
+  AlertTriangle,
+  Ban,
+} from "lucide-react";
+
+const Game = () => {
+  const [gameState, setGameState] = useState("intro"); // intro, playing, final_result
+  const [currentStage, setCurrentStage] = useState(0);
+  const [score, setScore] = useState(0);
+  const [history, setHistory] = useState([]);
+  const [showScanner, setShowScanner] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  // 新增狀態：用來控制最後結果頁面，使用者目前正在查看哪一關的圖鑑
+  const [viewingStageIndex, setViewingStageIndex] = useState(0);
+
+  // 定義關卡與所有選項資料
+  const stages = [
+    {
+      id: "drink",
+      title: "第一關：飲料區",
+      shortTitle: "飲料",
+      question: "口渴了嗎？選一杯飲料開啟早晨吧！",
+      filterTip: "超人隊長小提醒: 小心太多奶精跟糖! 炸彈藏在裡面!",
+      options: [
+        {
+          id: "soy_milk",
+          name: "無糖豆漿",
+          icon: "🥛",
+          type: "green",
+          filterResult: "滿滿的優質大豆蛋白，沒有糖分負擔！",
+          desc: "蛋白質冠軍",
+        },
+        {
+          id: "fresh_milk",
+          name: "鮮奶",
+          icon: "🐄",
+          type: "green",
+          filterResult: "優質動物蛋白與鈣質，天然好吸收。",
+          desc: "補鈣首選",
+        },
+        {
+          id: "tea",
+          name: "紅茶/綠茶",
+          icon: "🍵",
+          type: "green",
+          filterResult:
+            "茶葉含有兒茶素是很好的，但記得要選「無糖」的才會是綠燈喔！也要小心咖啡因的攝取喔！",
+          desc: "選無糖最好",
+        },
+        {
+          id: "fresh_milk_tea",
+          name: "鮮奶茶",
+          icon: "🧋",
+          type: "yellow",
+          filterResult: "雖然加了鮮奶，但通常還是會加糖，要注意糖分喔！",
+          desc: "含糖鮮奶飲",
+        },
+        {
+          id: "sweet_soy",
+          name: "含糖豆漿",
+          icon: "🫗",
+          type: "yellow",
+          filterResult: "雖然有蛋白質，但加了太多糖，熱量爆表！",
+          desc: "糖分陷阱",
+        },
+        {
+          id: "corn_soup",
+          name: "玉米濃湯",
+          icon: "🌽",
+          type: "yellow",
+          filterResult: "通常用奶油炒麵粉勾芡，熱量高且營養密度低。",
+          desc: "勾芡澱粉湯",
+        },
+        {
+          id: "oj",
+          name: "柳橙汁",
+          icon: "🍊",
+          type: "yellow",
+          filterResult: "市售多為濃縮還原，纖維少、糖分極高。",
+          desc: "高糖果汁",
+        },
+        {
+          id: "milk_tea",
+          name: "奶精奶茶",
+          icon: "🥤",
+          type: "red",
+          filterResult: "警告！這不是奶，是「油」+「糖」+「化工粉」！",
+          desc: "喝油喝糖水",
+        },
+      ],
+    },
+    {
+      id: "bread",
+      title: "第二關：麵包類",
+      shortTitle: "麵包",
+      question: "想吃什麼堡？選個底座吧！",
+      filterTip:
+        "超人隊長小提醒: 小心那些吃起太酥脆、上面抹一層醬的，炸彈可能藏在裡面!",
+      options: [
+        {
+          id: "sweet_potato",
+          name: "地瓜",
+          icon: "🍠",
+          type: "green",
+          filterResult:
+            "超級優質的「原型澱粉」，富含纖維，比精緻麵包好太多了！",
+          desc: "高纖原型食物",
+        },
+        {
+          id: "whole_wheat",
+          name: "全麥吐司",
+          icon: "🍞",
+          type: "green",
+          filterResult: "保留較多纖維，油脂量低，單純的澱粉來源。",
+          desc: "高纖好選擇",
+        },
+        {
+          id: "steamed_bun",
+          name: "饅頭",
+          icon: "⚪",
+          type: "green",
+          filterResult: "製作過程通常少油，是相對單純的澱粉。",
+          desc: "低油澱粉",
+        },
+        {
+          id: "bagel",
+          name: "貝果",
+          icon: "🥯",
+          type: "green",
+          filterResult: "口感紮實，製作過程油量較少，但要注意抹醬。",
+          desc: "低油主食",
+        },
+        {
+          id: "white_toast",
+          name: "白吐司",
+          icon: "⬜",
+          type: "yellow",
+          filterResult: "精緻澱粉，升糖指數高，容易餓。",
+          desc: "精緻澱粉",
+        },
+        {
+          id: "muffin",
+          name: "滿分堡",
+          icon: "🥯",
+          type: "yellow",
+          filterResult: "為了口感鬆軟，油脂含量通常比一般麵包高。",
+          desc: "精緻加工",
+        },
+        {
+          id: "burger_bun",
+          name: "漢堡",
+          icon: "🍔",
+          type: "yellow",
+          filterResult: "鬆軟的口感來自油脂與精緻麵粉。",
+          desc: "空熱量",
+        },
+        {
+          id: "egg_pancake",
+          name: "蛋餅",
+          icon: "🌯",
+          type: "yellow",
+          filterResult: "餅皮含油，煎的時候又要油，熱量不低喔。",
+          desc: "油煎餅皮",
+        },
+        {
+          id: "scallion_pancake",
+          name: "蔥抓餅",
+          icon: "🥞",
+          type: "red",
+          filterResult: "為了製造層次感，麵團裡揉入了大量的油！",
+          desc: "層層是油",
+        },
+        {
+          id: "noodles",
+          name: "鐵板麵",
+          icon: "🍝",
+          type: "red",
+          filterResult:
+            "油麵本身是精緻澱粉，加上大量的油與重鹹醬料拌炒，熱量與鈉含量都爆表！",
+          desc: "高油鹽澱粉",
+        },
+        {
+          id: "danish",
+          name: "丹麥堡",
+          icon: "🥐",
+          type: "red",
+          filterResult: "酥脆的外皮 = 極高的油脂含量。",
+          desc: "熱量炸彈",
+        },
+        {
+          id: "croissant",
+          name: "可頌",
+          icon: "🌙",
+          type: "red",
+          filterResult: "那是用奶油一層一層堆疊出來的酥皮。",
+          desc: "油酥麵包",
+        },
+        {
+          id: "clay_roll",
+          name: "燒餅",
+          icon: "🍘",
+          type: "red",
+          filterResult: "傳統工法需要大量的酥油才能酥脆。",
+          desc: "高油酥皮",
+        },
+      ],
+    },
+    {
+      id: "main",
+      title: "第三關：主食夾心",
+      shortTitle: "主食",
+      question: "早餐的靈魂！要夾什麼料？",
+      filterTip:
+        "超人隊長小提醒: 想一想，它還是原來的樣子嗎? 有用油炸過嗎?還是加了很多沙拉醬?",
+      options: [
+        {
+          id: "pork_loin",
+          name: "里肌肉片",
+          icon: "🥩",
+          type: "green",
+          filterResult: "看得到肉的紋理，這是真正的「原型食物」！",
+          desc: "優質原型肉",
+        },
+        {
+          id: "egg",
+          name: "荷包蛋",
+          icon: "🍳",
+          type: "green",
+          filterResult: "單純的蛋，滿滿的營養，簡單又健康。",
+          desc: "營養滿分",
+        },
+        {
+          id: "tuna_mayo",
+          name: "鮪魚沙拉",
+          icon: "🐟",
+          type: "yellow",
+          filterResult: "原本是魚，但拌了大量美乃滋，除非你能去醬！",
+          desc: "隱藏油脂多",
+        },
+        {
+          id: "burger_meat",
+          name: "漢堡肉",
+          icon: "🍘",
+          type: "red",
+          filterResult: "絞肉混合大量澱粉與油脂，通常鈉含量也高。",
+          desc: "重組加工肉",
+        },
+        {
+          id: "spicy_chicken",
+          name: "卡拉雞",
+          icon: "🍗",
+          type: "red",
+          filterResult: "裹粉油炸，吸滿了油，還有高鈉調味。",
+          desc: "油炸加工",
+        },
+        {
+          id: "fried_chicken",
+          name: "香雞排",
+          icon: "🍖",
+          type: "red",
+          filterResult: "大面積裹粉油炸，熱量非常驚人。",
+          desc: "油炸大魔王",
+        },
+        {
+          id: "german_sausage",
+          name: "德國香腸",
+          icon: "🌭",
+          type: "red",
+          filterResult: "高脂肪、高鈉的加工肉品，含有亞硝酸鹽。",
+          desc: "高脂加工",
+        },
+        {
+          id: "hot_dog",
+          name: "熱狗",
+          icon: "🌭",
+          type: "red",
+          filterResult: "幾乎看不出肉的原型，全是乳化油脂與添加物。",
+          desc: "加工肉漿",
+        },
+        {
+          id: "bacon",
+          name: "培根",
+          icon: "🥓",
+          type: "red",
+          filterResult: "超過一半是油脂，營養學上分類接近油脂類。",
+          desc: "油脂加工肉",
+        },
+        {
+          id: "hashbrown",
+          name: "薯餅",
+          icon: "🥔",
+          type: "red",
+          filterResult: "碎馬鈴薯油炸，像海綿一樣吸滿了油！",
+          desc: "吸油海綿",
+        },
+      ],
+    },
+    {
+      id: "sauce",
+      title: "第四關：醬料",
+      shortTitle: "醬料",
+      question: "最後一步，老闆問你要不要加醬？",
+      filterTip:
+        "超人隊長小提醒: 炸彈在哪邊? 想想看製作醬料的時候有沒有加很多油呢?",
+      options: [
+        {
+          id: "pepper",
+          name: "胡椒",
+          icon: "🧂",
+          type: "green",
+          filterResult: "幾乎零熱量，單純提味，不增加身體負擔。",
+          desc: "清爽無負擔",
+        },
+        {
+          id: "no_sauce",
+          name: "不抹沙拉醬",
+          icon: "🙅",
+          type: "green",
+          filterResult: "少了一層透明的油，熱量直接減半，行家的選擇！",
+          desc: "避開隱形油",
+        },
+        {
+          id: "vinaigrette",
+          name: "油醋醬",
+          icon: "🥗",
+          type: "green",
+          filterResult: "通常使用橄欖油與醋，相對天然且健康。",
+          desc: "優質油脂",
+        },
+        {
+          id: "ketchup",
+          name: "番茄醬",
+          icon: "🍅",
+          type: "yellow",
+          filterResult: "為了濃稠加了澱粉勾芡，糖分也不少喔。",
+          desc: "高糖高澱粉",
+        },
+        {
+          id: "sweet_chili",
+          name: "甜辣醬",
+          icon: "🌶️",
+          type: "yellow",
+          filterResult: "主要的熱量來源是糖與澱粉勾芡。",
+          desc: "糖澱粉混合",
+        },
+        {
+          id: "thousand_island",
+          name: "千島醬",
+          icon: "🏝️",
+          type: "red",
+          filterResult: "美乃滋加番茄醬，油上加油！",
+          desc: "雙重油脂",
+        },
+        {
+          id: "mayo",
+          name: "美乃滋",
+          icon: "🥣",
+          type: "red",
+          filterResult: "主要成分就是「油」+「糖」，熱量炸彈！",
+          desc: "透明的油脂",
+        },
+      ],
+    },
+    {
+      id: "snack",
+      title: "第五關：沒吃飽的小點心",
+      shortTitle: "點心",
+      question: "覺得還有點餓？選個小點心填飽肚子吧！",
+      filterTip:
+        "超人隊長小提醒: 吃到8分飽，早上精神超級好，吃到非常飽，早上覺得沒睡飽",
+      options: [
+        {
+          id: "full_stop",
+          name: "已經8分飽了，先不用!謝謝!",
+          icon: "✋",
+          type: "green",
+          filterResult:
+            "太棒了！懂得「停」才是真功夫，8分飽精神最好，身體最沒負擔！",
+          desc: "適量飲食",
+        },
+        {
+          id: "boiled_egg",
+          name: "茶葉蛋/水煮蛋",
+          icon: "🥚",
+          type: "green",
+          filterResult: "非常棒的蛋白質來源，非油炸，營養又健康！",
+          desc: "優質原味蛋",
+        },
+        {
+          id: "fried_egg_side",
+          name: "荷包蛋/歐姆蛋",
+          icon: "🍳",
+          type: "green",
+          filterResult: "現煎的蛋料理，只要油不要放太多，都是好選擇。",
+          desc: "現做蛋料理",
+        },
+        {
+          id: "salad_side",
+          name: "生菜沙拉",
+          icon: "🥗",
+          type: "green",
+          filterResult: "補充膳食纖維，增加飽足感又清爽。",
+          desc: "高纖蔬果",
+        },
+        {
+          id: "fruit_side",
+          name: "水果",
+          icon: "🍎",
+          type: "green",
+          filterResult: "天然的維生素與礦物質，是最好的甜點。",
+          desc: "天然甜味",
+        },
+        {
+          id: "fries",
+          name: "薯條",
+          icon: "🍟",
+          type: "red",
+          filterResult: "馬鈴薯切條油炸，吸油率極高，熱量炸彈！",
+          desc: "油炸澱粉",
+        },
+        {
+          id: "hashbrown_side",
+          name: "薯餅",
+          icon: "🥔",
+          type: "red",
+          filterResult: "碎馬鈴薯油炸，表面積大，吸滿了油。",
+          desc: "吸油海綿",
+        },
+        {
+          id: "hotdog_side",
+          name: "熱狗",
+          icon: "🌭",
+          type: "red",
+          filterResult: "加工肉品，含有亞硝酸鹽與高油脂，少吃為妙。",
+          desc: "加工肉漿",
+        },
+        {
+          id: "radish_cake",
+          name: "蘿蔔糕",
+          icon: "⬜",
+          type: "red",
+          filterResult: "煎蘿蔔糕通常需要大量的油，本身也是精緻澱粉。",
+          desc: "油煎澱粉",
+        },
+        {
+          id: "nuggets",
+          name: "雞塊",
+          icon: "🍗",
+          type: "red",
+          filterResult: "重組肉裹粉油炸，不僅油多，添加物也多。",
+          desc: "油炸加工肉",
+        },
+        {
+          id: "dumplings",
+          name: "煎餃",
+          icon: "🥟",
+          type: "red",
+          filterResult: "為了煎出脆皮，底部通常吸滿了油。",
+          desc: "高油麵皮",
+        },
+      ],
+    },
+  ];
+
+  const handleStart = () => {
+    setGameState("playing");
+    setCurrentStage(0);
+    setScore(0);
+    setHistory([]);
+    setSelectedItem(null);
+    setShowScanner(false);
+    setViewingStageIndex(0); // 重置查看的關卡
+  };
+
+  const handleScan = (item) => {
+    setSelectedItem(item);
+    setShowScanner(true);
+  };
+
+  const handleConfirmSelection = () => {
+    if (!selectedItem) return;
+
+    let points = 0;
+    if (selectedItem.type === "green") points = 100;
+    if (selectedItem.type === "yellow") points = 50;
+    if (selectedItem.type === "red") points = 0;
+
+    const newHistory = [
+      ...history,
+      { ...selectedItem, stage: stages[currentStage].title },
+    ];
+    setHistory(newHistory);
+    setScore(score + points);
+    setShowScanner(false);
+
+    // 直接進入下一關，不再顯示中途結算頁面
+    if (currentStage < stages.length - 1) {
+      setCurrentStage(currentStage + 1);
+      setSelectedItem(null);
+    } else {
+      setGameState("final_result");
+    }
+  };
+
+  const getResultFeedback = () => {
+    const greenCount = history.filter((h) => h.type === "green").length;
+    const redCount = history.filter((h) => h.type === "red").length;
+
+    // 更新評分邏輯，現在總共有 5 關
+    if (greenCount === 5)
+      return {
+        title: "傳說中的營養大師！🏆",
+        desc: "太強了！你五關全過，避開了所有地雷。你的早餐組合是增肌減脂的完美典範！",
+        color: "text-green-600",
+      };
+    if (redCount >= 2)
+      return {
+        title: "熱量炸彈受害者 💣",
+        desc: "喔喔...你可能被食物的香味迷惑了。你選的早餐含有過多的加工食品和壞油脂，下次記得開啟「濾鏡」看清楚！",
+        color: "text-red-600",
+      };
+    return {
+      title: "及格的早餐學徒 🎓",
+      desc: "表現不錯！你避開了一些危險，但還有進步空間。試著把那些「黃燈」或「紅燈」的選項換成原型的「綠燈」食物吧！",
+      color: "text-yellow-600",
+    };
+  };
+
+  // SVG Illustration for the Intro Screen (Clean Vector Style with Black Hair & Thick Eyebrows)
+  const SuperheroIllustration = () => (
+    <svg
+      viewBox="0 0 400 300"
+      className="w-full max-w-sm mx-auto mb-6 drop-shadow-lg"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {/* Background Circle */}
+      <circle cx="200" cy="150" r="140" fill="#E0F2FE" />
+
+      {/* Cape */}
+      <path
+        d="M140 160 Q 100 250 120 280 L 280 280 Q 300 250 260 160 Z"
+        fill="#EF4444"
+      />
+
+      {/* Body */}
+      <path
+        d="M150 280 L 150 180 Q 150 150 200 150 Q 250 150 250 180 L 250 280 Z"
+        fill="#3B82F6"
+      />
+
+      {/* Logo on Chest */}
+      <circle cx="200" cy="200" r="15" fill="#FCD34D" />
+      <path d="M195 195 L 205 195 L 200 205 Z" fill="#EF4444" />
+
+      {/* Head */}
+      <circle cx="200" cy="130" r="40" fill="#FCA5A5" />
+
+      {/* Hair (Black, Short) */}
+      <path
+        d="M160 120 Q 200 90 240 120 Q 230 100 200 95 Q 170 100 160 120 Z"
+        fill="#000000"
+      />
+
+      {/* Mask */}
+      <path
+        d="M165 120 Q 200 100 235 120 L 235 140 Q 200 150 165 140 Z"
+        fill="#F59E0B"
+      />
+      <circle cx="185" cy="130" r="5" fill="white" />
+      <circle cx="215" cy="130" r="5" fill="white" />
+
+      {/* Eyebrows (Black, Thick) */}
+      <path
+        d="M175 122 Q 185 118 195 122"
+        fill="none"
+        stroke="#000000"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M205 122 Q 215 118 225 122"
+        fill="none"
+        stroke="#000000"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+
+      {/* Smile */}
+      <path
+        d="M190 155 Q 200 160 210 155"
+        fill="none"
+        stroke="#374151"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+
+      {/* Arms */}
+      <path
+        d="M150 180 Q 120 200 130 230"
+        fill="none"
+        stroke="#FCA5A5"
+        strokeWidth="15"
+        strokeLinecap="round"
+      />
+      <path
+        d="M250 180 Q 280 200 270 230"
+        fill="none"
+        stroke="#FCA5A5"
+        strokeWidth="15"
+        strokeLinecap="round"
+      />
+
+      {/* Breakfast Items in Hands */}
+      {/* Left Hand: Sandwich */}
+      <g transform="translate(110, 210) rotate(-10)">
+        <path
+          d="M0 20 L 40 20 L 40 0 L 0 0 Z"
+          fill="#FDE047"
+          stroke="#D97706"
+          strokeWidth="2"
+        />{" "}
+        {/* Bread */}
+        <path d="M0 15 L 40 15" stroke="#16A34A" strokeWidth="3" />{" "}
+        {/* Lettuce */}
+        <path d="M5 10 L 35 10" stroke="#EF4444" strokeWidth="3" />{" "}
+        {/* Tomato */}
+      </g>
+
+      {/* Right Hand: Milk */}
+      <g transform="translate(250, 210) rotate(10)">
+        <rect
+          x="0"
+          y="0"
+          width="30"
+          height="40"
+          fill="white"
+          stroke="#3B82F6"
+          strokeWidth="2"
+        />
+        <text x="5" y="25" fontSize="10" fill="#3B82F6" fontWeight="bold">
+          MILK
+        </text>
+      </g>
+    </svg>
+  );
+
+  // Components
+  const IntroScreen = () => (
+    <div className="flex flex-col items-center justify-center min-h-[600px] p-6 text-center bg-white rounded-2xl shadow-xl max-w-2xl mx-auto animate-in fade-in zoom-in duration-300">
+      <SuperheroIllustration />
+
+      <h1 className="text-4xl font-bold text-gray-800 mb-4">健康早餐大作戰</h1>
+
+      <div className="bg-orange-50 p-4 rounded-xl mb-6 border-l-4 border-orange-500">
+        <p className="text-xl font-bold text-gray-700 leading-relaxed">
+          組合出一份你想吃或是你覺得健康的早餐吧!
+          <br />
+          <span className="text-orange-600">
+            多試幾次，你就能找出熱量炸彈囉!
+          </span>
+        </p>
+      </div>
+
+      <button
+        onClick={handleStart}
+        className="px-10 py-4 bg-orange-500 hover:bg-orange-600 text-white text-xl font-bold rounded-full shadow-lg transition transform hover:scale-105 flex items-center gap-2 mb-8"
+      >
+        開始任務 <ArrowRight />
+      </button>
+
+      {/* 底部署名 */}
+      <div className="mt-auto border-t border-gray-100 pt-4 w-full">
+        <p className="text-gray-500 font-bold">超人隊長跟你一起更健康</p>
+        <p className="text-gray-400 text-sm mt-1">蕭宇超醫師製作</p>
+      </div>
+    </div>
+  );
+
+  const PlayingScreen = () => {
+    const stage = stages[currentStage];
+    return (
+      <div className="max-w-5xl mx-auto min-h-[600px] flex flex-col w-full">
+        {/* Progress Bar */}
+        <div className="w-full bg-gray-200 h-3 rounded-full mb-6">
+          <div
+            className="bg-orange-500 h-3 rounded-full transition-all duration-500"
+            style={{ width: `${(currentStage / stages.length) * 100}%` }}
+          ></div>
+        </div>
+
+        {/* Header */}
+        <div className="text-center mb-6">
+          <span className="inline-block px-3 py-1 bg-orange-100 text-orange-600 rounded-full text-sm font-bold mb-2">
+            Stage {currentStage + 1} / {stages.length}
+          </span>
+          <h2 className="text-3xl font-bold text-gray-800">{stage.title}</h2>
+          <p className="text-gray-500 mt-2 text-lg">{stage.question}</p>
+        </div>
+
+        {/* Filter Hint */}
+        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-r-lg flex items-start gap-3 shadow-sm">
+          <Scan className="text-blue-500 shrink-0 mt-1" />
+          <div>
+            <h4 className="font-bold text-blue-700">濾鏡提示</h4>
+            <p className="text-blue-600 text-lg">{stage.filterTip}</p>
+          </div>
+        </div>
+
+        {/* Options Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+          {stage.options.map((option) => (
+            <button
+              key={option.id}
+              onClick={() => handleScan(option)}
+              className={`relative p-4 rounded-xl border-2 transition-all duration-300 flex flex-col items-center text-center gap-2 group bg-white
+                ${
+                  selectedItem?.id === option.id
+                    ? "border-orange-500 ring-2 ring-orange-200"
+                    : "border-gray-200 hover:border-orange-300 hover:shadow-md"
+                }`}
+            >
+              <div className="text-5xl mb-2 group-hover:scale-110 transition-transform duration-300">
+                {option.icon}
+              </div>
+              <h3 className="text-lg font-bold text-gray-800">{option.name}</h3>
+              <div className="text-xs text-gray-400 flex items-center gap-1">
+                <Scan size={12} /> 掃描成分
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Scanner Modal */}
+        {showScanner && selectedItem && (
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+            <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-green-500 shadow-[0_0_15px_rgba(34,197,94,0.8)] animate-[scan_2s_ease-in-out_infinite]"></div>
+              <div className="flex justify-between items-start mb-4">
+                <h3 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                  <Scan className="text-blue-500" /> 濾鏡分析中...
+                </h3>
+                <button
+                  onClick={() => setShowScanner(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <X />
+                </button>
+              </div>
+              <div className="text-center py-4">
+                <div className="text-6xl mb-4 animate-pulse">
+                  {selectedItem.icon}
+                </div>
+                <h2 className="text-3xl font-bold mb-2">{selectedItem.name}</h2>
+                <div
+                  className={`inline-block px-4 py-1 rounded-full text-sm font-bold mb-6
+                  ${
+                    selectedItem.type === "green"
+                      ? "bg-green-100 text-green-700"
+                      : selectedItem.type === "yellow"
+                      ? "bg-yellow-100 text-yellow-700"
+                      : "bg-red-100 text-red-700"
+                  }`}
+                >
+                  {selectedItem.type === "green"
+                    ? "🟢 綠燈：安心吃"
+                    : selectedItem.type === "yellow"
+                    ? "🟡 黃燈：注意份量"
+                    : "🔴 紅燈：地雷警報"}
+                </div>
+                <div className="bg-gray-100 rounded-lg p-4 text-left">
+                  <p className="text-gray-700 font-medium mb-2">
+                    <span className="text-blue-600">真相：</span>{" "}
+                    {selectedItem.filterResult}
+                  </p>
+                  <p className="text-gray-500 text-sm">
+                    特徵：{selectedItem.desc}
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-3 mt-4">
+                <button
+                  onClick={() => setShowScanner(false)}
+                  className="flex-1 py-3 px-4 border border-gray-300 rounded-lg text-gray-600 font-bold hover:bg-gray-50"
+                >
+                  重選
+                </button>
+                <button
+                  onClick={handleConfirmSelection}
+                  className={`flex-1 py-3 px-4 rounded-lg text-white font-bold shadow-md transition-colors
+                  ${
+                    selectedItem.type === "green"
+                      ? "bg-green-500 hover:bg-green-600"
+                      : selectedItem.type === "yellow"
+                      ? "bg-yellow-500 hover:bg-yellow-600"
+                      : "bg-red-500 hover:bg-red-600"
+                  }`}
+                >
+                  確認選擇
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const FinalResultScreen = () => {
+    const feedback = getResultFeedback();
+    const viewingStage = stages[viewingStageIndex];
+    const greens = viewingStage.options.filter((o) => o.type === "green");
+    const yellows = viewingStage.options.filter((o) => o.type === "yellow");
+    const reds = viewingStage.options.filter((o) => o.type === "red");
+
+    return (
+      <div className="max-w-5xl mx-auto w-full bg-white rounded-3xl shadow-xl overflow-hidden animate-in zoom-in duration-300 flex flex-col md:flex-row min-h-[700px]">
+        {/* Left Side: Score & Summary */}
+        <div className="w-full md:w-1/3 bg-orange-500 p-8 text-white flex flex-col">
+          <div className="text-center mb-8">
+            <Trophy size={64} className="mx-auto mb-4" />
+            <h2 className="text-3xl font-bold mb-2">挑戰完成！</h2>
+            <p className="opacity-90">你的早餐組合分析</p>
+          </div>
+
+          <div className="text-center bg-white/20 rounded-xl p-6 mb-8 backdrop-blur-sm">
+            <h3
+              className={`text-2xl font-bold mb-2 ${
+                feedback.color === "text-green-600"
+                  ? "text-green-100"
+                  : feedback.color === "text-red-600"
+                  ? "text-red-100"
+                  : "text-yellow-100"
+              }`}
+            >
+              {feedback.title}
+            </h3>
+            <p className="text-sm opacity-90">{feedback.desc}</p>
+          </div>
+
+          <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
+            <h4 className="font-bold border-b border-white/30 pb-2 mb-4">
+              你的選擇清單：
+            </h4>
+            {history.map((item, index) => (
+              <div
+                key={index}
+                className="flex items-center justify-between bg-white/10 p-3 rounded-lg text-sm"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-xl">{item.icon}</span>
+                  <div>
+                    <span className="text-xs opacity-70 block">
+                      {item.stage}
+                    </span>
+                    <span className="font-bold">{item.name}</span>
+                  </div>
+                </div>
+                <div
+                  className={`w-3 h-3 rounded-full ${
+                    item.type === "green"
+                      ? "bg-green-400"
+                      : item.type === "yellow"
+                      ? "bg-yellow-400"
+                      : "bg-red-500"
+                  }`}
+                ></div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            onClick={handleStart}
+            className="mt-6 w-full py-3 bg-white text-orange-600 rounded-full font-bold shadow-lg flex items-center justify-center gap-2 hover:bg-gray-100 transition"
+          >
+            <RotateCcw size={20} /> 再挑戰一次
+          </button>
+        </div>
+
+        {/* Right Side: Full Stage Guide (New Feature) */}
+        <div className="w-full md:w-2/3 p-8 bg-gray-50 flex flex-col">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+              <Scan className="text-blue-500" /> 全關卡食物紅綠燈大揭密
+            </h2>
+            <p className="text-gray-500 text-sm">
+              點擊下方按鈕，查看每一關的食物分類！
+            </p>
+          </div>
+
+          {/* Stage Tabs */}
+          <div className="flex flex-wrap gap-2 mb-6">
+            {stages.map((stage, index) => (
+              <button
+                key={stage.id}
+                onClick={() => setViewingStageIndex(index)}
+                className={`px-4 py-2 rounded-full text-sm font-bold transition-all
+                  ${
+                    viewingStageIndex === index
+                      ? "bg-blue-600 text-white shadow-md"
+                      : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-100"
+                  }`}
+              >
+                {stage.shortTitle}
+              </button>
+            ))}
+          </div>
+
+          {/* Classification Content */}
+          <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+            <div className="grid grid-cols-1 gap-6">
+              {/* Green Zone */}
+              <div className="bg-green-50 rounded-xl p-4 border border-green-200">
+                <h3 className="text-green-800 font-bold text-lg mb-3 flex items-center gap-2">
+                  <CheckCircle2 size={20} /> 綠燈區 (安心吃)
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {greens.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-2 bg-white p-2 rounded border border-green-100 shadow-sm"
+                    >
+                      <span className="text-xl">{item.icon}</span>
+                      <span className="font-bold text-gray-700 text-sm">
+                        {item.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Yellow Zone */}
+              <div className="bg-yellow-50 rounded-xl p-4 border border-yellow-200">
+                <h3 className="text-yellow-800 font-bold text-lg mb-3 flex items-center gap-2">
+                  <AlertTriangle size={20} /> 黃燈區 (注意份量)
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {yellows.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-2 bg-white p-2 rounded border border-yellow-100 shadow-sm"
+                    >
+                      <span className="text-xl">{item.icon}</span>
+                      <span className="font-bold text-gray-700 text-sm">
+                        {item.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Red Zone */}
+              <div className="bg-red-50 rounded-xl p-4 border border-red-200">
+                <h3 className="text-red-800 font-bold text-lg mb-3 flex items-center gap-2">
+                  <Ban size={20} /> 紅燈區 (盡量避開)
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {reds.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-2 bg-white p-2 rounded border border-red-100 shadow-sm"
+                    >
+                      <span className="text-xl">{item.icon}</span>
+                      <span className="font-bold text-gray-700 text-sm">
+                        {item.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            <h4 className="font-bold text-blue-800 flex items-center gap-2 mb-2 text-sm">
+              <Info size={16} /> 超人隊長小提醒
+            </h4>
+            <p className="text-blue-600 text-xs">
+              別忘了，飲食是一種選擇，偶爾吃紅燈沒關係，只要知道它是什麼，下次多選綠燈平衡回來就好囉！
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-4 font-sans flex items-center justify-center">
+      {gameState === "intro" && <IntroScreen />}
+      {gameState === "playing" && <PlayingScreen />}
+      {gameState === "final_result" && <FinalResultScreen />}
+      <style>{`
+        @keyframes scan { 0% { top: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: rgba(156, 163, 175, 0.5); border-radius: 20px; }
+      `}</style>
+    </div>
+  );
+};
+
+createRoot(document.getElementById("root")).render(<Game />);
+  </script>
+</body>
+</html>
