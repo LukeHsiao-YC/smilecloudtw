@@ -9,6 +9,8 @@ series: "關於居家安全的大小事"
 tags: ["居家安全", "誤食", "巴克球"]
 ---
 
+<video controls playsinline preload="none" poster="/video/magnet-poster.jpg" width="1080" height="1920" aria-label="強力磁鐵球 30 秒短片，蕭宇超醫師配音，有字幕" style="display:block;width:100%;max-width:340px;height:auto;aspect-ratio:9/16;margin:0 auto 2.5rem;border-radius:1.5rem;background:#ffd23f"><source src="/video/magnet.mp4" type="video/mp4"></video>
+
 **宇超醫師的快速重點**
 
 1. **別看它小小一顆：** 強力磁鐵球可怕的地方，是它們會互相吸在一起。
