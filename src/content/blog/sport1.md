@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "運動不無聊！健身體感遊戲真的能幫孩子減重嗎？"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "當孩子對運動感到排斥時，健身環、跳舞遊戲可能是個好起點。解析體感遊戲對 BMI、心肺耐力與運動動機的實質幫助。"
 series: "關於運動的大小事"

@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "減重失敗是意志力不夠？「對抗飲食陷阱」的 10 個策略"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "減重不是短期衝刺而是長期習慣。 10 個心理學減重策略，從列清單、讚美自己到製作提醒卡，幫你建立健康的生活型態。"
 series: "關於吃的大小事"

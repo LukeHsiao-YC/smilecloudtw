@@ -1,0 +1,10 @@
+---
+import PostIndex from '../../../components/PostIndex.astro';
+import { topics } from '../../../data/topics';
+
+export function getStaticPaths() {
+  return topics.map((topic) => ({ params: { topic: topic.slug }, props: { topic } }));
+}
+---
+
+<PostIndex topic={Astro.props.topic} />

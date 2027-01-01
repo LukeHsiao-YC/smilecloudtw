@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "別再等「抽高就會瘦」！認識「肥胖轉換」危機"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "全球肥胖率節節攀升，醫學期刊《Lancet》指出我們正進入「肥胖轉換」期。家長應積極看待孩子體位異常，別錯過關鍵的逆轉時機。"
 series: "關於健康體態"

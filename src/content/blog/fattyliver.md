@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "瘦子也會有脂肪肝？認識 Lean MAFLD 的隱形危機"
 date: 2026-03-30
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "BMI 正常就沒事嗎？醫師提醒，瘦的人如果內臟脂肪比例高、代謝異常，一樣會有脂肪肝風險，特別是喜愛甜食、久坐不動的族群要多加小心。"
 series: "關於脂肪肝的大小事"

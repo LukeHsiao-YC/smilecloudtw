@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "運動完該喝什麼？水還是運動飲料？"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "運動後的補水策略，破解運動飲料的糖分迷思。針對不同強度的運動提供具體的補充建議，幫助你運動完不白費力氣。"
 series: "關於運動的大小事"

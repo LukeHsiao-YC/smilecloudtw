@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "吃水果會造成脂肪肝嗎？教你區分「天然」與「加工」果糖"
 date: 2026-04-01
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "水果也有果糖，那脂肪肝患者能吃嗎？解析水果與果汁的差異，適量攝取原型水果不但不會傷肝，反而有助於代謝健康。"
 series: "關於脂肪肝的大小事"

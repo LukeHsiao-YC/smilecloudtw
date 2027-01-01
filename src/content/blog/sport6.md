@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "想長高?教你刺激生長板的「跳躍性運動」策略"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "肥胖對長高有什麼影響？解析青春期前後的身高發展關鍵，並推薦跳繩、籃球等跳躍性運動，幫助孩子在控制體重的同時也能向上發展。"
 series: "關於運動的大小事"

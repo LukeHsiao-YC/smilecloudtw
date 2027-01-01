@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "吃什麼容易造成脂肪肝?"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "脂肪肝是因為吃很多看起來油油的食物嗎?其實還有很多其他的食物也會造成脂肪肝"
 series: "關於脂肪肝的大小事"

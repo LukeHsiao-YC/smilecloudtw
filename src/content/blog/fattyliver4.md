@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "對抗脂肪肝的進階策略：補充 Omega-3 與維生素 E 的實戰建議"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "除了避開糖分，吃對營養素也能救肝。了解Omega-3 與維生素 E 的飲食來源，並教你如何結合 211 餐盤實踐在生活中。"
 series: "關於脂肪肝的大小事"

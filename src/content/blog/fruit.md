@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "水果是減重的絆腳石嗎？破解水果與脂肪肝迷思，學會適量攝取守則"
 date: 2026-04-29
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "吃水果會增加肥胖率？解析原型水果與果汁對代謝的影響，分享各年齡層的每日建議份量，並教你如何挑選中低 GI 的健康水果。"
 series: "關於吃的大小事"

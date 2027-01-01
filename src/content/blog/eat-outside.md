@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "外食便當族必學！4對策，吃飽也能變輕盈"
 date: 2026-03-25
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "天天吃外食便當擔心澱粉超標嗎？兒科醫師分享 4 個實用的便當飯量對策，包含物理隔離法、進食順序調整及隱形澱粉辨識，讓你不用辛苦算卡路里也能健康減重。"
 series: "關於吃的大小事"

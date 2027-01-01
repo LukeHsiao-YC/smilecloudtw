@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "運動完到底要不要吃東西？減重期的運動後飲食全攻略"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "運動完好餓該怎麼辦？分析減重期運動後的進食原則，強調補水與蛋白質的重要性，並揭露運動其實是減少嘴饞、預防復胖的強大工具。"
 series: "關於運動的大小事"

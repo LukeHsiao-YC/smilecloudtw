@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "記錄飲食真的能瘦？一個激勵人心的減重故事"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "飲食記錄的核心是「覺察」。分享一位認真記錄食物照片的孩子，如何在幾個月內靠著覺察與飲食微調，成功讓體重下降 6 到 7 公斤。"
 series: "關於吃的大小事"

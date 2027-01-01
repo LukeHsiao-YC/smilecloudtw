@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "綠原酸機能咖啡有助於飲食管理？"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "綠原酸咖啡真的能抑制脂肪合成嗎？分析綠原酸的代謝作用，並提醒咖啡豆烘焙程度對綠原酸含量的影響，避開過量咖啡因的風險。"
 series: "關於吃的大小事"

@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "睡飽就好？不，早睡也很重要！睡眠如何影響孩子體重"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "睡眠不足會增加飢餓素並活化大腦酬賞系統。分析為什麼晚睡補眠也沒用，並提供不同年齡層孩子的睡眠時數建議與早睡法則。"
 series: "關於睡覺與紓壓"

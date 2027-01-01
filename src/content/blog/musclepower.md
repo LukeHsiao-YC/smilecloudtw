@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "胖孩子也可能肌力不足？認識兒童「肌少型肥胖」與握力測試的重要性"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "肌肉量不等於肌肉力量。解析肥胖兒童常見的 InBody C型身材，說明為什麼握力是評估全身肌力的關鍵指標，以及如何改善肌肉功能。"
 series: "關於健康體態"

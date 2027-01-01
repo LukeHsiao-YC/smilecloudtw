@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "微笑雲朵島著色本"
 date: 2026-04-24
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "透過著色，帶孩子來一場餐桌上的小旅行吧!"
 series: "關於吃的大小事"

@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "學校體檢通知肥胖需要治療嗎？ 2025 丹麥研究：區分高風險族群"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "收到學校的體位異常通知單別緊張。看看丹麥大型研究怎麼說，並教家長如何判斷孩子是否需要立即介入治療，或僅需定期追蹤生活習慣。"
 series: "關於健康體態"

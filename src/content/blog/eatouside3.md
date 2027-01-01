@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "卡拉雞腿堡配大冰奶是絕配？用「紅綠燈原則」選出健康早餐"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "早餐是孩子自主權最高的一餐。透過外食紅綠燈原則，避開酥脆油亮的熱量炸彈，並透過互動遊戲幫助孩子學會搭配健康營養的早餐組合。"
 series: "關於吃的大小事"

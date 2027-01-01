@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "為什麼細嚼慢嚥能減重？「20分鐘飽足訊號」的科學秘密"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "吃太快容易胖是真的嗎？帶你看日本研究結論，解釋大腦接收飽足感訊號的過程，並分享如何透過專心吃飯與穩定血糖來輕鬆控制體重。"
 series: "關於吃的大小事"

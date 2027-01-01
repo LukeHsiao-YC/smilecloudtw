@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "10個不挨餓也能吃飽的餐桌小技巧"
 date: 2026-05-17
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "常常覺得吃完沒有飽的感覺? 其實可以透過一些心理學的小技巧來讓你吃的更滿足"
 series: "關於吃的大小事"

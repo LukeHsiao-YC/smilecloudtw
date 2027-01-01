@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "兒童練肌肉會長不高？兒科醫師破解阻力訓練的四大迷思"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "「小孩練重訓會長不高」是真的嗎？破解關於兒童阻力訓練的迷思，並分享阻力運動對骨骼健康、肌力與自信心的幫助。"
 series: "關於運動的大小事"

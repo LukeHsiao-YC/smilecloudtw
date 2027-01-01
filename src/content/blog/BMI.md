@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "認識「雲朵人」的第一步：如何正確計算兒童與成人 BMI？"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "是胖還是壯？認識最廣泛的評估工具 BMI，並分享正確的計算公式，帶你初步判斷自己是否屬於雲朵人身材。"
 series: "關於健康體態"

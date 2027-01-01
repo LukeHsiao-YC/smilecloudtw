@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "蘋果與果汁的對決：為什麼 100% 純果汁也可能讓你變胖？"
 date: 2026-03-26
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "很多人以為純果汁等於健康，但醫學研究顯示，每日飲用果汁可能增加兒童 BMI。帶你比較蘋果與果汁的營養差異，教你更聰明的點心選擇。"
 series: "關於吃的大小事"

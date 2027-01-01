@@ -1,15 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
+import { topics, topicOf, seriesOf } from '../data/topics';
 
-const allPosts = await getCollection('blog');
+const allPosts = (await getCollection('blog')).filter((p) => topicOf(p.data.category));
 
-// 自動找出所有的專題系列 (排除重複且不為空的)
-const allSeries = [...new Set(allPosts.map(p => (p.data as any).series).filter(Boolean))];
-
-// 針對每個系列計算文章數
-const seriesData = allSeries.map(seriesName => {
-  const count = allPosts.filter(p => (p.data as any).series === seriesName).length;
-  return { name: seriesName, count };
+// 三大分類：各自的文章數與系列
+const topicCards = topics.map((t) => {
+  const posts = allPosts.filter((p) => p.data.category === t.name);
+  return { ...t, count: posts.length, series: seriesOf(posts) };
 });
 
 // 定義 canonical URL
@@ -23,8 +21,8 @@ const canonicalURL = new URL(Astro.url.pathname, "https://smilecloud.tw");
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <title>蕭宇超醫師 | 兒童腸胃與健康體位專家 ‧ Smilecloud 微笑雲朵</title>
-  <meta name="description" content="我是小兒腸胃科蕭宇超醫師。在 Smilecloud 微笑雲朵，我們提供兒童減重、健康體位管理與實用的育兒知識，透過趣味互動遊戲，陪伴孩子健康成長。" />
-  <meta name="keywords" content="蕭宇超, 蕭宇超醫師, 兒童腸胃科, 兒童減重, 兒童肥胖, 兒童體位, Smilecloud, 微笑雲朵" />
+  <meta name="description" content="我是小兒腸胃科蕭宇超醫師。在 Smilecloud 微笑雲朵，陪你照顧孩子的健康生活、健康體位和健康長大，有衛教文章、互動遊戲和實用小工具。" />
+  <meta name="keywords" content="蕭宇超, 蕭宇超醫師, 兒童腸胃科, 兒童減重, 兒童肥胖, 兒童體位, 兒童居家安全, Smilecloud, 微笑雲朵" />
   <meta name="author" content="蕭宇超醫師" />
   <link rel="canonical" href={canonicalURL} />
   
@@ -32,8 +30,8 @@ const canonicalURL = new URL(Astro.url.pathname, "https://smilecloud.tw");
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonicalURL} />
   <meta property="og:title" content="蕭宇超醫師 | 兒童腸胃與健康體位專家" />
-  <meta property="og:description" content="陪伴孩子健康成長，提供專業兒童減重與腸胃衛教資訊。" />
-  <meta property="og:image" content="/your-og-image.jpg" />
+  <meta property="og:description" content="健康生活、健康體位、健康長大，陪孩子健康長大的衛教文章與互動遊戲。" />
+  <meta property="og:image" content="https://smilecloud.tw/profile.jpg" />
 
   {/* JSON-LD 結構化資料 */}
   <script type="application/ld+json">
@@ -44,7 +42,7 @@ const canonicalURL = new URL(Astro.url.pathname, "https://smilecloud.tw");
       "medicalSpecialty": "Pediatric Gastroenterology",
       "url": "https://smilecloud.tw",
       "description": "小兒腸胃科醫師，專長於兒童健康體位管理與衛教互動開發。",
-      "image": "https://smilecloud.tw/your-photo.jpg"
+      "image": "https://smilecloud.tw/profile.jpg"
     }
   </script>
   
@@ -127,9 +125,9 @@ const canonicalURL = new URL(Astro.url.pathname, "https://smilecloud.tw");
             <span>蕭宇超醫師的健康冒險島</span>
           </div>
           <div class="text-5xl md:text-7xl font-extrabold text-slate-800 mb-8 leading-tight tracking-tight">
-            告別雲朵身材<br/>
+            陪孩子<br class="sm:hidden"/>
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-sky-500 to-indigo-500 relative">
-              一起健康生活
+              健康長大
               <!-- 文字下方的裝飾底線 -->
               <svg class="absolute w-full h-4 -bottom-1 left-0 text-sky-200/50 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none">
                 <path d="M0 5 Q 50 10 100 5 L 100 10 L 0 10 Z" fill="currentColor"></path>
@@ -140,7 +138,7 @@ const canonicalURL = new URL(Astro.url.pathname, "https://smilecloud.tw");
 
         <div class="text-lg md:text-xl text-slate-600 mb-12 max-w-3xl mx-auto leading-relaxed text-center">
           <p class="mb-10 text-slate-500 font-medium">
-            我是健康冒險島的島主超人醫師蕭宇超，歡迎登島！在這裡我們不只是在談體重，更是在打造一個讓孩子愛上運動與健康生活的世界。透過趣味互動與專業指引，讓健康習慣自然養成。
+            我是健康冒險島的島主超人醫師蕭宇超，歡迎登島！從每天的生活習慣、健康的體位，到平安長大，這裡有看得懂的文章、玩得到的遊戲，陪你和孩子一步一步來。
           </p>
           
           <div class="bg-white/70 backdrop-blur-xl rounded-[2.5rem] p-8 md:p-10 text-left border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] max-w-2xl mx-auto relative overflow-hidden group hover:shadow-[0_15px_40px_rgb(0,0,0,0.08)] transition-all duration-500">
@@ -185,6 +183,13 @@ const canonicalURL = new URL(Astro.url.pathname, "https://smilecloud.tw");
                 <div class="pt-1.5">
                   <strong class="text-slate-700">超商外食怎麼選？</strong> 
                   <span class="text-slate-500"> 點選「超商健康選食助手」，幫你配出均衡的一餐。</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-4 group/item">
+                <div class="bg-orange-50 group-hover/item:bg-orange-100 p-2.5 rounded-xl shrink-0 transition-colors duration-300 text-orange-500 shadow-sm"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+                <div class="pt-1.5">
+                  <strong class="text-slate-700">家裡夠安全嗎？</strong> 
+                  <span class="text-slate-500"> 跟小皮偵探一起玩「安全小偵探」，找出家裡的危險。</span>
                 </div>
               </li>
             </ul>
@@ -313,6 +318,31 @@ const canonicalURL = new URL(Astro.url.pathname, "https://smilecloud.tw");
             </a>
           </div>
 
+          <!-- 居家安全：安全小偵探 -->
+          <div class="md:col-span-3 bg-white/70 backdrop-blur-xl rounded-[2.5rem] p-8 md:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+              <div>
+                <h3 class="text-3xl font-extrabold text-slate-800 mb-3 tracking-tight">安全小偵探</h3>
+                <p class="text-slate-600 leading-relaxed text-lg max-w-2xl">跟小皮偵探一起找出家裡的危險。有兩款遊戲、兩支影片，還有學習單和居家檢核表。</p>
+              </div>
+              <a href="/safehome/" class="inline-flex items-center min-h-[44px] shrink-0 text-orange-700 font-bold hover:underline">看影片和學習單 <i data-lucide="arrow-right" class="ml-2 w-5 h-5"></i></a>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-6">
+              {[
+                { href: '/safehome/game.html', img: '/safehome/game-kids.jpg', name: '安全小偵探大挑戰', age: '中班到低年級', text: '闖四關、集徽章，可以切換注音。' },
+                { href: '/safehome/detective.html', img: '/safehome/game-detective.jpg', name: '安全偵探事務所', age: '國小中高年級', text: '六個案件，搜線索、推理、做決定。' },
+              ].map((g) => (
+                <a href={g.href} class="group block rounded-3xl overflow-hidden bg-white border border-slate-100 hover:shadow-lg transition-shadow">
+                  <img src={g.img} alt="" width="960" height="540" loading="lazy" class="w-full h-auto" />
+                  <div class="p-6">
+                    <h4 class="text-xl font-bold text-slate-800 group-hover:text-orange-700">{g.name}</h4>
+                    <p class="mt-1 text-slate-600"><strong class="text-orange-700">{g.age}</strong>　{g.text}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
@@ -323,29 +353,25 @@ const canonicalURL = new URL(Astro.url.pathname, "https://smilecloud.tw");
         <div class="text-center mb-16">
           <h2 class="text-3xl md:text-4xl font-bold text-slate-800 mb-4">知識加油站</h2>
           <div class="w-20 h-1.5 bg-sky-400 mx-auto rounded-full"></div>
-          <p class="mt-4 text-lg text-slate-600">精選衛教專題，輕鬆看懂兒童營養與成長密碼。</p>
+          <p class="mt-4 text-lg text-slate-600">分成三大類，從你現在最想知道的開始看。</p>
         </div>
 
         <div class="grid md:grid-cols-3 gap-8 mb-12">
-          {seriesData.length > 0 ? (
-            seriesData.map((item) => (
-              <a href="/blog" class="bg-slate-50 p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-lg hover:border-sky-200 hover:-translate-y-1 transition-all duration-300 group flex flex-col items-center text-center h-full">
-                <div class="bg-sky-100 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-sky-500 transition-all duration-300">
-                  <i data-lucide="layers" class="text-sky-500 group-hover:text-white w-8 h-8 transition-colors"></i>
-                </div>
-                <h3 class="text-2xl font-bold text-slate-800 mb-3 group-hover:text-sky-600 transition-colors">
-                  #{item.name}
-                </h3>
-                <p class="text-slate-500 font-medium mt-auto bg-white px-4 py-1.5 rounded-full border border-slate-100">
-                  共收錄 {item.count} 篇文章
-                </p>
-              </a>
-            ))
-          ) : (
-            <div class="col-span-3 text-center py-10 text-slate-500 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-              目前還沒有專題喔，敬請期待島主的新分享！
-            </div>
-          )}
+          {topicCards.map((t) => (
+            <a href={`/blog/topic/${t.slug}/`} class="bg-slate-50 p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group flex flex-col h-full">
+              <div class={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 ${t.tile}`}>
+                <i data-lucide={t.icon} class="w-8 h-8"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-slate-800 mb-3">{t.name}</h3>
+              <p class="text-slate-600 leading-relaxed mb-6">{t.blurb}</p>
+              <ul class="space-y-2 mb-8 text-slate-600">
+                {t.series.map((s) => (
+                  <li class="flex justify-between gap-4"><span>{s.name}</span><span class="text-slate-500 shrink-0">{s.posts.length} 篇</span></li>
+                ))}
+              </ul>
+              <span class={`mt-auto font-bold inline-flex items-center ${t.link}`}>看 {t.count} 篇文章 <i data-lucide="arrow-right" class="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform"></i></span>
+            </a>
+          ))}
         </div>
 
         <div class="flex justify-center">

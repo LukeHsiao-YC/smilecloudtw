@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "腰圍怎麼量才正確？簡單口訣，精準掌握內臟脂肪"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "腰圍是判斷代謝症候群的重要指標。正確量腰圍的五個步驟與簡單口訣，讓你在家也能輕鬆幫孩子監控健康數據。"
 series: "關於健康體態"

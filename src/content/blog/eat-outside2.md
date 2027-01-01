@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "便當飯量圖鑑！真的都是一碗飯嗎？"
 date: 2026-03-25
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "傳說中便當店的飯量都超過一碗，這是真的嗎？宇超醫師親自實測多款便當，整理出飯量圖鑑，並教你如何用生活中的小工具精準掌握熱量。"
 series: "關於吃的大小事"

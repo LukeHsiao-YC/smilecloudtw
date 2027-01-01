@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "不小心吃過頭了怎麼辦？4大對策，找回節奏不氣餒"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "暴吃一波不是罪大惡極。分享面對過度進食後的應對心理與實務技巧，提醒大家不要因為一兩次失控就放棄，而是要學會找出原因並維持原有步調。"
 series: "關於吃的大小事"

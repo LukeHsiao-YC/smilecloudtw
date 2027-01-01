@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "兒童減重該怎麼吃？211餐盤適合嗎？"
 date: 2026-03-24
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "許多家長嘗試讓孩子吃211餐盤減重，卻發現效果不佳或孩子疲倦。本文由宇超醫師分析常見陷阱，並分享適合發育中青少年的微調策略。"
 series: "關於吃的大小事"

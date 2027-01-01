@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "除了跑步，你聽過 NEAT 跟「運動點心」嗎？"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "沒時間運動不代表不能減重。讓我們來認識非運動型活動消耗（NEAT）與運動點心的概念，教你如何利用日常生活的細微活動累積熱量消耗，改善健康指標。"
 series: "關於運動的大小事"

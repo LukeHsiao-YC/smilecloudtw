@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "肚子好餓怎麼辦？「3步驟2調整」，教你與飢餓和解"
 date: 2026-03-26
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "減重時肚子餓是痛苦的，靠意志力硬撐終究會失敗。分享如何區分真假飢餓的 3 個問題，以及當下解餓的正確吃法，讓你不再被食慾大魔王控制。"
 series: "關於吃的大小事"

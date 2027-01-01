@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "添加 MCT 的餅乾能減少體脂？揭秘中鏈脂肪酸的真相與攝取建議"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "日本很紅的 MCT 餅乾真的有效嗎？帶你認識 MCT 的代謝機制，分析市售添加食品的隱藏熱量，並教你如何在日常生活中正確補充中鏈脂肪酸。"
 series: "關於吃的大小事"

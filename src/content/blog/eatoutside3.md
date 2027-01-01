@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "超商午餐怎麼選才均衡？搭配超商食小工具讓你吃得更均衡"
 date: 2026-04-01
-category: 兒童肥胖
+category: 健康生活
 author: "蕭宇超醫師"
 description: "超商外食方便但容易營養不均。透過閱讀營養標示與紅綠燈原則，在預算內湊齊碳水、蛋白與纖維，並分享實用的超商選食工具。"
 series: "關於吃的大小事"

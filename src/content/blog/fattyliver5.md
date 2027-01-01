@@ -2,7 +2,7 @@
 layout: ../../layouts/BlogPost.astro
 title: "消除脂肪肝的最後一哩路：除了吃對，還得動對！"
 date: 2026-03-27
-category: 兒童肥胖
+category: 健康體位
 author: "蕭宇超醫師"
 description: "不健康的生活方式比單純飲食更傷肝。如何透過減少久坐、超慢跑與 HIIT 運動，幫孩子有效消滅脂肪肝。"
 series: "關於脂肪肝的大小事"
